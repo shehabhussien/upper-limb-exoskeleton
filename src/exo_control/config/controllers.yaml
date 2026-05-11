@@ -1,0 +1,60 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    exo_effort_controller:
+      type: effort_controllers/JointGroupEffortController
+
+# ── Joint Trajectory Controller ────────────────────────────────────────────
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - J1_shoulder_flex_ext
+      - J2_shoulder_abd_add
+      - J3_shoulder_int_ext_rot
+      - J4_elbow_flex_ext
+      - J5_forearm_pro_sup
+      - J6_wrist_flex_ext
+      - J7_wrist_rad_uln
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity
+
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+
+    allow_partial_joints_goal: false
+    open_loop_control: false
+    allow_integration_in_goal_trajectories: true
+
+    # PID gains per joint  [p, i, d, i_clamp]
+    gains:
+      J1_shoulder_flex_ext:    { p: 500.0, i: 1.0, d: 20.0, i_clamp: 10.0 }
+      J2_shoulder_abd_add:     { p: 500.0, i: 1.0, d: 20.0, i_clamp: 10.0 }
+      J3_shoulder_int_ext_rot: { p: 300.0, i: 0.5, d: 15.0, i_clamp:  8.0 }
+      J4_elbow_flex_ext:       { p: 450.0, i: 1.0, d: 18.0, i_clamp: 10.0 }
+      J5_forearm_pro_sup:      { p: 200.0, i: 0.5, d: 10.0, i_clamp:  5.0 }
+      J6_wrist_flex_ext:       { p: 150.0, i: 0.3, d:  8.0, i_clamp:  4.0 }
+      J7_wrist_rad_uln:        { p: 100.0, i: 0.2, d:  5.0, i_clamp:  3.0 }
+
+# ── Effort Controller (torque-mode rehab exercises) ────────────────────────
+exo_effort_controller:
+  ros__parameters:
+    joints:
+      - J1_shoulder_flex_ext
+      - J2_shoulder_abd_add
+      - J3_shoulder_int_ext_rot
+      - J4_elbow_flex_ext
+      - J5_forearm_pro_sup
+      - J6_wrist_flex_ext
+      - J7_wrist_rad_uln

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Business Model Canvas — Upper-Limb Exoskeleton Egypt</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;
+  --accent:#58a6ff;--code-bg:#010409;--tag-bg:#21262d;
+  --c1:#2196f3;--c2:#4caf50;--c3:#ff9800;--c4:#e91e63;
+  --c5:#a78bfa;--c6:#38bdf8;--c7:#fbbf24;--c8:#f97316;--c9:#7ee787;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+
+header{background:linear-gradient(135deg,#0d1117 0%,#1a2332 50%,#0d1117 100%);border-bottom:1px solid var(--border);padding:2rem 2rem 1.6rem;text-align:center;position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% -20%,rgba(33,150,243,.15) 0%,transparent 65%);}
+header h1{font-size:2rem;font-weight:800;background:linear-gradient(90deg,#58a6ff,#bc8cff,#ff7b72);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;}
+header p{color:var(--muted);margin-top:.4rem;font-size:.95rem;position:relative;}
+.badges{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap;position:relative;}
+.badge{padding:.18rem .65rem;border-radius:99px;font-size:.72rem;font-weight:600;border:1px solid;}
+.b1{color:#22c55e;border-color:#22c55e;background:rgba(34,197,94,.1);}
+.b2{color:#f97316;border-color:#f97316;background:rgba(249,115,22,.1);}
+.b3{color:#38bdf8;border-color:#38bdf8;background:rgba(56,189,248,.1);}
+.b4{color:#fbbf24;border-color:#fbbf24;background:rgba(251,191,36,.1);}
+
+/* TABS */
+.top-tabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:1.2rem 1.5rem .5rem;border-bottom:1px solid var(--border);}
+.ttab{padding:.55rem 1.1rem;border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:none;cursor:pointer;font-size:.82rem;font-weight:600;background:var(--tag-bg);color:var(--muted);transition:all .2s;position:relative;top:1px;}
+.ttab:hover{color:var(--text);}
+.ttab.active{background:var(--surface);color:var(--accent);border-bottom:1px solid var(--surface);}
+.tab-panel{display:none;padding:1.5rem;}.tab-panel.active{display:block;}
+
+/* BMC GRID */
+.bmc-wrap{overflow-x:auto;}
+.bmc-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1fr;grid-template-rows:auto auto auto;gap:3px;min-width:900px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.bmc-cell{background:var(--surface);padding:1rem;display:flex;flex-direction:column;gap:.5rem;min-height:200px;}
+.bmc-cell.tall{grid-row:span 2;min-height:420px;}
+.bmc-cell.bottom{min-height:130px;}
+.bmc-cell.bottom-wide{grid-column:span 2;min-height:130px;}
+
+.cell-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;}
+.cell-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;flex-shrink:0;}
+.cell-title{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+
+.bmc-item{display:flex;align-items:flex-start;gap:.4rem;font-size:.74rem;line-height:1.45;}
+.dot-sm{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:.38rem;}
+
+/* block colour accents */
+.c-kp{--cc:var(--c5)}.c-ka{--cc:var(--c1)}.c-kr{--cc:var(--c6)}
+.c-vp{--cc:var(--c2)}.c-cs{--cc:var(--c3)}.c-cr{--cc:var(--c7)}
+.c-ch{--cc:var(--c8)}.c-rv{--cc:var(--c9)}.c-co{--cc:var(--c4)}
+.bmc-cell{border-top:3px solid var(--cc,var(--border));}
+.cell-num{background:rgba(255,255,255,.04);color:var(--cc,var(--muted));border:1px solid var(--cc,var(--border));}
+.cell-title{color:var(--cc,var(--muted));}
+.dot-sm{background:var(--cc,var(--muted));}
+
+/* FINANCIAL TAB */
+.fin-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.2rem;}
+@media(max-width:800px){.fin-grid{grid-template-columns:1fr;}}
+.fin-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem;}
+.fin-card h3{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.8rem;}
+.metric-row{display:flex;justify-content:space-between;align-items:baseline;padding:.28rem 0;border-bottom:1px solid #21262d;font-size:.78rem;}
+.metric-row:last-child{border-bottom:none;}
+.metric-val{font-weight:700;color:var(--accent);}
+.metric-val.green{color:#7ee787;}.metric-val.orange{color:#ffa657;}.metric-val.red{color:#ff7b72;}
+
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+th{background:var(--tag-bg);color:var(--muted);text-align:left;padding:.55rem .8rem;font-weight:600;font-size:.71rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);}
+td{padding:.55rem .8rem;border-bottom:1px solid #21262d;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.egp{color:#7ee787;font-weight:600;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem;margin-bottom:1.1rem;}
+.card h3{font-size:.9rem;font-weight:700;margin-bottom:.9rem;display:flex;align-items:center;gap:.45rem;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.d1{background:var(--c1);}.d2{background:var(--c2);}.d3{background:var(--c3);}.d4{background:var(--c4);}
+.dp{background:#bc8cff;}.dd{background:#22c55e;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr;}}
+.spec-box{background:var(--tag-bg);border:1px solid var(--border);border-radius:10px;padding:.9rem;text-align:center;}
+.spec-box .val{font-size:1.5rem;font-weight:800;color:var(--accent);display:block;}
+.spec-box .lbl{font-size:.72rem;color:var(--muted);margin-top:.15rem;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.3rem;}
+@media(max-width:800px){.g4{grid-template-columns:1fr 1fr;}}
+
+/* TIMELINE */
+.tl-row{display:grid;grid-template-columns:110px 1fr;gap:3px;margin-bottom:.35rem;}
+.tl-phase{background:var(--tag-bg);border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;padding:.45rem .5rem;text-align:center;}
+.tl-content{background:var(--code-bg);border-radius:0 6px 6px 0;padding:.45rem .8rem;font-size:.76rem;line-height:1.5;}
+
+/* RISK TABLE */
+.risk-high{color:#ff7b72;font-weight:700;}
+.risk-med{color:#ffa657;font-weight:700;}
+.risk-low{color:#7ee787;font-weight:700;}
+.pill{display:inline-block;padding:.1rem .4rem;border-radius:4px;font-size:.67rem;font-weight:700;}
+.p-h{background:rgba(233,30,99,.15);color:#f778a1;}
+.p-m{background:rgba(255,152,0,.15);color:#ffa657;}
+.p-l{background:rgba(76,175,80,.15);color:#7ee787;}
+
+/* ALERT */
+.alert{border-radius:8px;padding:.8rem 1rem;margin:.6rem 0;font-size:.82rem;border-left:4px solid;display:flex;gap:.6rem;align-items:flex-start;}
+.a-info{background:rgba(33,150,243,.08);border-color:var(--c1);}
+.a-tip{background:rgba(76,175,80,.08);border-color:var(--c2);}
+.a-warn{background:rgba(255,152,0,.08);border-color:var(--c3);}
+.a-best{background:rgba(167,139,250,.08);border-color:#bc8cff;}
+
+footer{text-align:center;padding:1.8rem;color:var(--muted);font-size:.76rem;border-top:1px solid var(--border);margin-top:2rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Business Model Canvas</h1>
+  <p>Upper-Limb Exoskeleton Rehabilitation Device — Egyptian Market</p>
+  <div class="badges">
+    <span class="badge b1">7-DOF Exoskeleton</span>
+    <span class="badge b2">Rehabilitation Tech</span>
+    <span class="badge b3">ROS 2 Platform</span>
+    <span class="badge b4">🇪🇬 Egypt Market 2026</span>
+  </div>
+</header>
+
+<div class="top-tabs">
+  <div class="ttab active" onclick="showTab('bmc')">🗺️ BMC Canvas</div>
+  <div class="ttab" onclick="showTab('finance')">💰 Financials</div>
+  <div class="ttab" onclick="showTab('market')">📊 Market Sizing</div>
+  <div class="ttab" onclick="showTab('roadmap')">🗓️ Go-To-Market</div>
+  <div class="ttab" onclick="showTab('risk')">⚠️ Risk Analysis</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     TAB 1 — BMC CANVAS
+═══════════════════════════════════════════════ -->
+<div id="tab-bmc" class="tab-panel active">
+
+<div class="bmc-wrap">
+<div class="bmc-grid">
+
+  <!-- ROW 1-2: Top 7 blocks -->
+
+  <!-- 1. Key Partners (tall, col 1) -->
+  <div class="bmc-cell tall c-kp">
+    <div class="cell-head">
+      <div class="cell-num">1</div>
+      <div class="cell-title">Key Partners</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Ain Shams University</strong><br>IRB ethics · clinical testing · research collaboration</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Cairo University / Qasr Al-Aini</strong><br>Neurology dept · patient recruitment · validation studies</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Military Technical College (MTC)</strong><br>Precision CNC machining · structural manufacturing</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>ElBaraka / Soha / Roboots Egypt</strong><br>Local electronics supply chain (same-day delivery)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>STDF / NTRA / TIEC</strong><br>Seed grants · innovation program funding</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Egyptian Physiotherapy Syndicate</strong><br>Therapist training · professional endorsement</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Nasser Institute / NHI</strong><br>Pilot deployment sites · patient referral pipeline</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Misr Insurance / Allianz Egypt</strong><br>Reimbursement pathway for insured patients</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>GYEMS / T-Motor (China)</strong><br>QDD motor supply — 2–4 week lead time via AliExpress</div></div>
+  </div>
+
+  <!-- 2. Key Activities (col 2, row 1) -->
+  <div class="bmc-cell c-ka">
+    <div class="cell-head">
+      <div class="cell-num">2</div>
+      <div class="cell-title">Key Activities</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Device R&amp;D:</strong> mechanical design, PCB, firmware, ROS 2 control software (ongoing)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Clinical trials:</strong> 8-week rehab protocol, FMA-UE/ARAT outcome measurement</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Manufacturing:</strong> 3D printing + CNC assembly, quality inspection, calibration per unit</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Regulatory:</strong> EDA Class II registration, ISO 13485, IEC 60601-1 compliance</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Therapist training:</strong> 2-day certification program, operation manual in Arabic</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Field service:</strong> maintenance contracts, remote diagnostics via ROS 2 logging</div></div>
+  </div>
+
+  <!-- 3. Value Proposition (tall, col 3) -->
+  <div class="bmc-cell tall c-vp" style="border-top-width:4px;">
+    <div class="cell-head">
+      <div class="cell-num">3</div>
+      <div class="cell-title">Value Proposition</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Affordable robotic rehab:</strong> Device cost 10–20× lower than imported alternatives (Lokomat, ArmeoSpring cost 500 k–2 M EGP in Egypt)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Made-in-Egypt:</strong> Local support, no import duties on spare parts, Arabic-language interface &amp; manuals</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>7-DOF full coverage:</strong> Shoulder (3) + Elbow (1) + Wrist (2) + Forearm (1) — most Egyptian competitors offer 2–3 DOF only</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>5 therapy modes:</strong> Passive → Active-Assisted → Resisted → Bilateral Mirror → VR task training in one device</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Objective outcomes:</strong> Automated FMA-UE progress tracking via EMG + joint data — reduces documentation burden for therapists</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Safe for Egypt context:</strong> 50 Hz notch filter, backdrivable joints, Arabic E-stop signage, low-voltage 24 V bus</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Scalable platform:</strong> ROS 2 open-source base → add new joints, sensors, or VR tasks without hardware redesign</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Productivity gain:</strong> One physiotherapist can supervise 2–3 patients simultaneously during assisted sessions</div></div>
+  </div>
+
+  <!-- 4. Customer Relationships (col 4, row 1) -->
+  <div class="bmc-cell c-cr">
+    <div class="cell-head">
+      <div class="cell-num">4</div>
+      <div class="cell-title">Customer Relationships</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Therapy contracts:</strong> 8-week programs with recurring sessions (24 visits)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Hospital leasing:</strong> Monthly device lease with SLA support — predictable revenue</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Training &amp; onboarding:</strong> 2-day therapist certification + ongoing quarterly refreshers</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Outcome dashboard:</strong> PDF progress reports for patients + referring physicians</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Remote support:</strong> WhatsApp-based help desk (preferred in Egypt) + remote log analysis</div></div>
+  </div>
+
+  <!-- 5. Customer Segments (tall, col 5) -->
+  <div class="bmc-cell tall c-cs">
+    <div class="cell-head">
+      <div class="cell-num">5</div>
+      <div class="cell-title">Customer Segments</div>
+    </div>
+    <div style="font-size:.72rem;font-weight:700;color:var(--cc);margin:.3rem 0 .2rem;">Primary — Clinical (B2B)</div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>University hospitals</strong> (Ain Shams, Qasr Al-Aini, Alexandria) — largest rehab departments</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Private rehab clinics</strong> — premium pricing, faster procurement decisions</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>MOH/government hospitals</strong> — bulk procurement, longer cycle, high volume</div></div>
+    <div style="font-size:.72rem;font-weight:700;color:var(--cc);margin:.5rem 0 .2rem;">End Users — Patients</div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Stroke (CVA) hemiplegia</strong> — ~700 k survivors, dominant segment</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Spinal cord injury C5–C8</strong> — ~12 k new/year, mostly RTA victims</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Parkinson's disease</strong> — ~100 k patients, tremor/rigidity management</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Brachial plexus injury</strong> — RTA-dominant, post-surgical early mobilisation</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Post-fracture / rotator cuff</strong> — large volume, shorter treatment course</div></div>
+    <div style="font-size:.72rem;font-weight:700;color:var(--cc);margin:.5rem 0 .2rem;">Secondary</div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Military hospitals</strong> — MTC connection, RTA &amp; combat injuries</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Insurance companies</strong> — Misr Insurance, AXA Egypt — cost-reduction vs long-term PT</div></div>
+  </div>
+
+  <!-- 6. Key Resources (col 2, row 2) -->
+  <div class="bmc-cell c-kr">
+    <div class="cell-head">
+      <div class="cell-num">6</div>
+      <div class="cell-title">Key Resources</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Engineering team:</strong> Mechanical · Electrical · Embedded/ROS · Biomedical (4–6 people)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>IP / patents:</strong> 7-DOF exo design, AAN control algorithm, FMG ring patent</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>ROS 2 codebase:</strong> Control, perception, safety, outcome tracking software</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Clinical dataset:</strong> EMG, joint angle, outcome scores → ML model training</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>EDA registration &amp; ISO 13485:</strong> Regulatory assets blocking competitors</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Hospital MOUs:</strong> Access to patient population for trials and deployment</div></div>
+  </div>
+
+  <!-- 7. Channels (col 4, row 2) -->
+  <div class="bmc-cell c-ch">
+    <div class="cell-head">
+      <div class="cell-num">7</div>
+      <div class="cell-title">Channels</div>
+    </div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Direct hospital BD:</strong> Face-to-face with rehab dept heads — primary channel</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>EGYMEDICA exhibition:</strong> Largest Egyptian medical device show (annual, Cairo)</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Physiotherapy Syndicate:</strong> Endorsed CPD workshops → word-of-mouth among therapists</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Medical journals:</strong> Egyptian Journal of Neurology publication — credibility</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>Social media / YouTube:</strong> Patient testimonials, therapy demos in Arabic</div></div>
+    <div class="bmc-item"><div class="dot-sm"></div><div><strong>MOH procurement portal:</strong> Government tender system for bulk hospital supply</div></div>
+  </div>
+
+  <!-- ROW 3: Cost + Revenue -->
+
+  <!-- 8. Cost Structure (left 3 cols) -->
+  <div class="bmc-cell bottom-wide c-co" style="grid-column:span 3;min-height:150px;">
+    <div class="cell-head">
+      <div class="cell-num">8</div>
+      <div class="cell-title">Cost Structure</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;">
+      <div>
+        <div style="font-size:.71rem;font-weight:700;color:var(--cc);margin-bottom:.3rem;">COGS per Unit (~30,000 EGP)</div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Motors (7× QDD/BLDC): ~12,000 EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Electronics &amp; sensors: ~5,000 EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Frame (Al + 3D print): ~5,000 EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>PCB + controllers: ~4,000 EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Assembly &amp; QC: ~3,000 EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Packaging &amp; delivery: ~1,000 EGP</div></div>
+      </div>
+      <div>
+        <div style="font-size:.71rem;font-weight:700;color:var(--cc);margin-bottom:.3rem;">Fixed Operating Costs</div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Engineering salaries (4 FTE): ~300 k EGP/year</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Workshop rent (Mohandessin): ~60 k EGP/year</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>R&amp;D materials &amp; tooling: ~50 k EGP/year</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Marketing &amp; BD: ~40 k EGP/year</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Clinical trial costs: ~80 k EGP (one-time)</div></div>
+      </div>
+      <div>
+        <div style="font-size:.71rem;font-weight:700;color:var(--cc);margin-bottom:.3rem;">Regulatory &amp; Compliance</div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>EDA Class II registration: ~50 k EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>ISO 13485 certification: ~80 k EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>IEC 60601 testing lab: ~40 k EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>IRB submission: ~5 k EGP</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div>Patent filing (Egypt): ~10 k EGP/patent</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Revenue Streams (right 2 cols) -->
+  <div class="bmc-cell bottom-wide c-rv" style="grid-column:span 2;min-height:150px;">
+    <div class="cell-head">
+      <div class="cell-num">9</div>
+      <div class="cell-title">Revenue Streams</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+      <div>
+        <div style="font-size:.71rem;font-weight:700;color:var(--cc);margin-bottom:.3rem;">Primary (Recurring)</div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Session fees:</strong> 200–500 EGP/session → ~300 EGP avg</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Device leasing:</strong> 5,000–15,000 EGP/month/unit</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Maintenance SLA:</strong> 800–2,000 EGP/month per unit</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Dashboard software:</strong> 500 EGP/month SaaS licence</div></div>
+      </div>
+      <div>
+        <div style="font-size:.71rem;font-weight:700;color:var(--cc);margin-bottom:.3rem;">Secondary (One-Time)</div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Device sale:</strong> 80,000–120,000 EGP per unit</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Therapist training:</strong> 2,000 EGP/person (2-day cert.)</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Research contracts:</strong> University collaboration fees</div></div>
+        <div class="bmc-item"><div class="dot-sm"></div><div><strong>Government grants:</strong> STDF · NTRA · TIEC (non-dilutive)</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end bmc-grid -->
+</div><!-- end bmc-wrap -->
+
+<div class="alert a-info" style="margin-top:1rem;">
+  <div><strong>Primary Business Model:</strong> Device Leasing + Session Revenue (clinic-based SaaS). Clinics pay a monthly lease (~8,000 EGP/unit/month) and charge patients per session (300 EGP avg). This eliminates large upfront capital barrier for hospitals while generating predictable recurring revenue.</div>
+</div>
+<div class="alert a-tip">
+  <div><strong>Secondary Model — Government Procurement:</strong> MOH hospital bulk purchase at ~90,000 EGP/unit for 10+ unit orders. Longer sales cycle (12–18 months) but higher volume. Target: National Stroke Initiative program — Egypt MOH launched 2023.</div>
+</div>
+
+</div><!-- end tab-bmc -->
+
+<!-- ═══════════════════════════════════════════════
+     TAB 2 — FINANCIALS
+═══════════════════════════════════════════════ -->
+<div id="tab-finance" class="tab-panel">
+
+<div class="g4">
+  <div class="spec-box"><span class="val">30 k EGP</span><div class="lbl">COGS per unit</div></div>
+  <div class="spec-box"><span class="val">90 k EGP</span><div class="lbl">Sale price per unit</div></div>
+  <div class="spec-box"><span class="val">8 k EGP</span><div class="lbl">Lease / month / unit</div></div>
+  <div class="spec-box"><span class="val">~18 mo</span><div class="lbl">Breakeven (base case)</div></div>
+</div>
+
+<div class="g3" style="margin-bottom:1.2rem;">
+  <div class="fin-card">
+    <h3>Year 1 — Prototype &amp; Pilot</h3>
+    <div class="metric-row"><span>Units deployed (leased)</span><span class="metric-val orange">2 units</span></div>
+    <div class="metric-row"><span>Sessions / month / unit</span><span class="metric-val">80</span></div>
+    <div class="metric-row"><span>Session fee (avg)</span><span class="metric-val">300 EGP</span></div>
+    <div class="metric-row"><span>Session revenue / year</span><span class="metric-val green">576,000 EGP</span></div>
+    <div class="metric-row"><span>Lease revenue / year</span><span class="metric-val green">192,000 EGP</span></div>
+    <div class="metric-row"><span>Total revenue</span><span class="metric-val green">768,000 EGP</span></div>
+    <div class="metric-row"><span>Operating costs</span><span class="metric-val red">530,000 EGP</span></div>
+    <div class="metric-row"><span>COGS (2 units)</span><span class="metric-val red">60,000 EGP</span></div>
+    <div class="metric-row"><span><strong>Net profit / loss</strong></span><span class="metric-val orange"><strong>+178,000 EGP</strong></span></div>
+  </div>
+  <div class="fin-card">
+    <h3>Year 2 — Scale-Up</h3>
+    <div class="metric-row"><span>Units deployed (leased)</span><span class="metric-val orange">8 units</span></div>
+    <div class="metric-row"><span>Sessions / month / unit</span><span class="metric-val">100</span></div>
+    <div class="metric-row"><span>Session fee (avg)</span><span class="metric-val">320 EGP</span></div>
+    <div class="metric-row"><span>Session revenue / year</span><span class="metric-val green">3,072,000 EGP</span></div>
+    <div class="metric-row"><span>Lease revenue / year</span><span class="metric-val green">768,000 EGP</span></div>
+    <div class="metric-row"><span>Device sales (2 units)</span><span class="metric-val green">180,000 EGP</span></div>
+    <div class="metric-row"><span>Total revenue</span><span class="metric-val green">4,020,000 EGP</span></div>
+    <div class="metric-row"><span>Operating costs</span><span class="metric-val red">700,000 EGP</span></div>
+    <div class="metric-row"><span>COGS (8 units)</span><span class="metric-val red">240,000 EGP</span></div>
+    <div class="metric-row"><span><strong>Net profit</strong></span><span class="metric-val green"><strong>+3,080,000 EGP</strong></span></div>
+  </div>
+  <div class="fin-card">
+    <h3>Year 3 — Expansion</h3>
+    <div class="metric-row"><span>Units deployed (leased)</span><span class="metric-val green">25 units</span></div>
+    <div class="metric-row"><span>Sessions / month / unit</span><span class="metric-val">120</span></div>
+    <div class="metric-row"><span>Session fee (avg)</span><span class="metric-val">350 EGP</span></div>
+    <div class="metric-row"><span>Session revenue / year</span><span class="metric-val green">12,600,000 EGP</span></div>
+    <div class="metric-row"><span>Lease revenue / year</span><span class="metric-val green">2,400,000 EGP</span></div>
+    <div class="metric-row"><span>Device sales (5 units)</span><span class="metric-val green">450,000 EGP</span></div>
+    <div class="metric-row"><span>Total revenue</span><span class="metric-val green">15,450,000 EGP</span></div>
+    <div class="metric-row"><span>Operating + COGS</span><span class="metric-val red">3,100,000 EGP</span></div>
+    <div class="metric-row"><span><strong>Net profit</strong></span><span class="metric-val green"><strong>+12,350,000 EGP</strong></span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d1"></span> Unit Economics per Deployed Device (Leasing Model)</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Pessimistic</th><th>Base Case</th><th>Optimistic</th></tr></thead>
+    <tbody>
+      <tr><td>Sessions/month</td><td>60</td><td>90</td><td>140</td></tr>
+      <tr><td>Session fee (EGP)</td><td>200</td><td>300</td><td>450</td></tr>
+      <tr><td>Monthly session revenue</td><td class="egp">12,000</td><td class="egp">27,000</td><td class="egp">63,000</td></tr>
+      <tr><td>Monthly lease fee</td><td class="egp">5,000</td><td class="egp">8,000</td><td class="egp">12,000</td></tr>
+      <tr><td>Maintenance SLA</td><td class="egp">800</td><td class="egp">1,200</td><td class="egp">2,000</td></tr>
+      <tr><td><strong>Total monthly revenue / unit</strong></td><td class="egp"><strong>17,800</strong></td><td class="egp"><strong>36,200</strong></td><td class="egp"><strong>77,000</strong></td></tr>
+      <tr><td>COGS amortised (36 mo)</td><td style="color:#ff7b72;">833</td><td style="color:#ff7b72;">833</td><td style="color:#ff7b72;">833</td></tr>
+      <tr><td>Allocated OpEx / unit</td><td style="color:#ff7b72;">8,000</td><td style="color:#ff7b72;">6,000</td><td style="color:#ff7b72;">4,000</td></tr>
+      <tr><td><strong>Monthly profit / unit</strong></td><td class="egp"><strong>+8,967</strong></td><td class="egp"><strong>+29,367</strong></td><td class="egp"><strong>+72,167</strong></td></tr>
+      <tr><td>Payback period per unit</td><td>34 months</td><td><strong style="color:var(--accent);">~18 months</strong></td><td>7 months</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3><span class="dot d2"></span> Startup Investment Required (Seed Round)</h3>
+  <table>
+    <thead><tr><th>Category</th><th>Amount (EGP)</th><th>Timeline</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Prototype build (2 units)</td><td class="egp">80,000</td><td>Month 1–4</td><td>Materials + machining + motors</td></tr>
+      <tr><td>Regulatory (EDA + ISO)</td><td class="egp">170,000</td><td>Month 4–14</td><td>One-time cost, amortised over lifetime</td></tr>
+      <tr><td>Clinical trial (Ain Shams)</td><td class="egp">80,000</td><td>Month 6–14</td><td>IRB, patient management, data collection</td></tr>
+      <tr><td>Engineering salaries (18 mo)</td><td class="egp">450,000</td><td>Month 1–18</td><td>4 FTE × 6,250 EGP/month avg</td></tr>
+      <tr><td>Workshop rent (18 mo)</td><td class="egp">90,000</td><td>Month 1–18</td><td>5,000 EGP/month</td></tr>
+      <tr><td>Marketing &amp; BD</td><td class="egp">60,000</td><td>Year 1</td><td>EGYMEDICA booth + digital</td></tr>
+      <tr><td>Tooling &amp; equipment</td><td class="egp">70,000</td><td>Month 1–3</td><td>3D printers + test equipment</td></tr>
+      <tr><td>Working capital buffer</td><td class="egp">100,000</td><td>Ongoing</td><td>Supply chain lead time cover</td></tr>
+      <tr style="background:rgba(88,166,255,.06);"><td><strong>TOTAL SEED REQUIRED</strong></td><td class="egp"><strong>1,100,000 EGP</strong></td><td>18 months runway</td><td>~55,000 USD equivalent</td></tr>
+    </tbody>
+  </table>
+  <div class="alert a-best" style="margin-top:.8rem;">
+    <div><strong>Funding Strategy:</strong> STDF grant (up to 500 k EGP) + NTRA TIEC program (up to 300 k EGP) covers ~73% of seed need. Remaining 300 k EGP from team equity or angel investors. No dilutive VC needed at prototype stage.</div>
+  </div>
+</div>
+
+</div><!-- end tab-finance -->
+
+<!-- ═══════════════════════════════════════════════
+     TAB 3 — MARKET SIZING
+═══════════════════════════════════════════════ -->
+<div id="tab-market" class="tab-panel">
+
+<div class="g4">
+  <div class="spec-box"><span class="val">812 k</span><div class="lbl">TAM — patients needing UL rehab</div></div>
+  <div class="spec-box"><span class="val">81 k</span><div class="lbl">SAM — major cities, clinic access</div></div>
+  <div class="spec-box"><span class="val">2,000</span><div class="lbl">SOM — Year 1 reachable patients</div></div>
+  <div class="spec-box"><span class="val">EGP 243 M</span><div class="lbl">SAM annual revenue potential</div></div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d1"></span> Market Sizing — Egypt Upper-Limb Rehabilitation (2026)</h3>
+  <table>
+    <thead><tr><th>Condition</th><th>Egypt Prevalence</th><th>% Needing UL Rehab</th><th>Patient Pool</th><th>Revenue @ 300 EGP/session × 24</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Stroke (CVA) hemiplegia</strong></td><td>~700,000 survivors</td><td>65%</td><td>455,000</td><td class="egp">3,276,000,000</td></tr>
+      <tr><td><strong>SCI (C5–C8, ASIA-D)</strong></td><td>~60,000 active</td><td>90%</td><td>54,000</td><td class="egp">388,800,000</td></tr>
+      <tr><td><strong>Parkinson's disease</strong></td><td>~100,000</td><td>40%</td><td>40,000</td><td class="egp">288,000,000</td></tr>
+      <tr><td><strong>Brachial plexus injury</strong></td><td>~15,000 active</td><td>100%</td><td>15,000</td><td class="egp">108,000,000</td></tr>
+      <tr><td><strong>Post-surgical / orthopedic</strong></td><td>~800,000 / year</td><td>6%</td><td>48,000</td><td class="egp">345,600,000</td></tr>
+      <tr style="background:rgba(88,166,255,.06);"><td><strong>TOTAL (TAM)</strong></td><td colspan="2"></td><td><strong>612,000</strong></td><td class="egp"><strong>~4.4 Billion EGP/year</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="g2" style="margin-bottom:1rem;">
+  <div class="card" style="margin-bottom:0;">
+    <h3><span class="dot d2"></span> SAM — Serviceable Market</h3>
+    <p style="font-size:.8rem;color:var(--muted);margin-bottom:.8rem;">Patients in Greater Cairo, Alexandria, Giza — within reach of equipped rehab clinic. Estimated 10% of total pool.</p>
+    <table>
+      <thead><tr><th>City</th><th>Patients</th><th>Clinics Target</th></tr></thead>
+      <tbody>
+        <tr><td>Greater Cairo</td><td>42,000</td><td>Ain Shams, NHI, Nasser, Qasr Al-Aini</td></tr>
+        <tr><td>Alexandria</td><td>18,000</td><td>El Hadara, Alexandria University</td></tr>
+        <tr><td>Giza</td><td>12,000</td><td>Fayoum, 6 October hospitals</td></tr>
+        <tr><td>Other urban</td><td>9,000</td><td>Mansoura, Tanta, Assiut</td></tr>
+        <tr style="background:rgba(88,166,255,.06);"><td><strong>SAM Total</strong></td><td><strong>81,000</strong></td><td>~60 target facilities</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:.7rem;font-size:.77rem;color:var(--muted);">SAM Revenue Potential: 81,000 × 24 sessions × 125 EGP (device margin share) = <strong style="color:#7ee787;">EGP 243 M/year</strong></div>
+  </div>
+
+  <div class="card" style="margin-bottom:0;">
+    <h3><span class="dot d3"></span> SOM — Obtainable Market (3-Year Ramp)</h3>
+    <table>
+      <thead><tr><th>Year</th><th>Units</th><th>Patients/Unit/Year</th><th>Total Patients</th><th>Revenue (EGP)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Year 1</strong></td><td>2</td><td>960</td><td>1,920</td><td class="egp">768,000</td></tr>
+        <tr><td><strong>Year 2</strong></td><td>8</td><td>1,200</td><td>9,600</td><td class="egp">4,020,000</td></tr>
+        <tr><td><strong>Year 3</strong></td><td>25</td><td>1,440</td><td>36,000</td><td class="egp">15,450,000</td></tr>
+        <tr><td><strong>Year 5</strong></td><td>80</td><td>1,440</td><td>115,200</td><td class="egp">~50,000,000</td></tr>
+      </tbody>
+    </table>
+    <div class="alert a-info" style="margin-top:.7rem;font-size:.76rem;">
+      <div>Year 5 SOM captures only 0.14% of TAM — conservative, defensible against investor scrutiny. The real bottleneck is production capacity, not patient demand.</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d4"></span> Competitive Landscape in Egypt</h3>
+  <table>
+    <thead><tr><th>Product</th><th>Origin</th><th>DOF</th><th>Price in Egypt</th><th>Availability</th><th>vs Our Device</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ArmeoSpring</strong> (Hocoma)</td><td>Switzerland</td><td>5</td><td class="egp">1,500,000–2,000,000</td><td>Import only, 3–6 mo wait</td><td style="color:#7ee787;">We win on price (20–25×)</td></tr>
+      <tr><td><strong>REO Therapy</strong> (Motorika)</td><td>Israel</td><td>3</td><td class="egp">800,000–1,200,000</td><td>Import restricted</td><td style="color:#7ee787;">We win on DOF + price</td></tr>
+      <tr><td><strong>InMotion ARM</strong> (Bionik)</td><td>USA/Canada</td><td>2 (planar)</td><td class="egp">700,000–1,000,000</td><td>Limited import</td><td style="color:#7ee787;">We win: full 3D, 7 DOF</td></tr>
+      <tr><td><strong>Local PT manual therapy</strong></td><td>Egypt</td><td>Human</td><td>100–300 EGP/session</td><td>Widely available</td><td style="color:#ffa657;">They win on access; we add objectivity</td></tr>
+      <tr><td><strong>No upper-limb exo (Egyptian-made)</strong></td><td>—</td><td>—</td><td>—</td><td>None exist (2026)</td><td style="color:#7ee787;"><strong>Blue ocean — first mover</strong></td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div><!-- end tab-market -->
+
+<!-- ═══════════════════════════════════════════════
+     TAB 4 — GO-TO-MARKET ROADMAP
+═══════════════════════════════════════════════ -->
+<div id="tab-roadmap" class="tab-panel">
+
+<div class="g4">
+  <div class="spec-box"><span class="val">Month 1–4</span><div class="lbl">Prototype &amp; IRB</div></div>
+  <div class="spec-box"><span class="val">Month 5–12</span><div class="lbl">Clinical Trial</div></div>
+  <div class="spec-box"><span class="val">Month 13–18</span><div class="lbl">EDA + Pilot Revenue</div></div>
+  <div class="spec-box"><span class="val">Month 19–36</span><div class="lbl">Scale &amp; Expand</div></div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d1"></span> Phase 1 — Foundation (Month 1–4)</h3>
+  <div class="g2">
+    <div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c1);">Month 1</div><div class="tl-content"><strong>Finalise prototype hardware</strong> — order motors, fabricate aluminium frame, assemble electronics. Target: first full 7-DOF motion with ROS 2 control. Budget: 40,000 EGP.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c1);">Month 2</div><div class="tl-content"><strong>Submit IRB application</strong> — Cairo University or Ain Shams Ethics Committee. Prepare ISO 14971 risk analysis, Arabic consent forms, supervision protocol. Timeline: 4–8 weeks for approval.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c1);">Month 3</div><div class="tl-content"><strong>STDF grant application</strong> — "Medical Device Innovation" track. Prepare technical dossier + 3-year financial plan. Potential award: up to 500,000 EGP non-dilutive.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c1);">Month 4</div><div class="tl-content"><strong>Ain Shams MOU signing</strong> — agree clinical trial terms, patient recruitment protocol, therapist assignment. First device delivered to rehab lab for familiarisation.</div></div>
+    </div>
+    <div>
+      <div class="alert a-info">
+        <div><strong>Key Milestone:</strong> Prototype demonstrating all 5 therapy modes with EMG intent detection, spasticity guard active, and data logging to CSV. Needed for IRB approval and grant demo.</div>
+      </div>
+      <div class="alert a-tip">
+        <div><strong>Quick Win:</strong> Present at Cairo University Engineering Day (usually February/March) and at EGYMEDICA preview — generates press coverage and hospital contact list at zero cost.</div>
+      </div>
+      <div class="alert a-warn">
+        <div><strong>Risk this phase:</strong> Motor delivery delay from AliExpress (order 2× units, accept 4-week lead time). Have local BLDC + planetary gearbox as backup from ElBaraka for initial prototype testing.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d2"></span> Phase 2 — Clinical Validation (Month 5–12)</h3>
+  <div class="g2">
+    <div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c2);">Month 5–6</div><div class="tl-content"><strong>Pilot cohort (n=5)</strong> — Ain Shams, stroke patients MAS ≤ 2. Passive ROM + Active-Assisted modes only. Primary safety endpoint: zero adverse events. Collect FMA-UE at baseline.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c2);">Month 7–10</div><div class="tl-content"><strong>Main trial (n=20)</strong> — randomised into exo + standard care vs standard care only. Full 8-week protocol. FMA-UE, ARAT, MAS at Weeks 0/4/8. EMG + ROM data logged every session.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c2);">Month 11</div><div class="tl-content"><strong>Data analysis + paper submission</strong> — target: Egyptian Journal of Neurology or journal of Neurological Sciences. This publication is essential for EDA registration and hospital BD.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c2);">Month 12</div><div class="tl-content"><strong>Therapist training program launch</strong> — develop 2-day certification, partner with Physiotherapy Syndicate. First cohort: 10 therapists from pilot hospitals. Charge 2,000 EGP/person.</div></div>
+    </div>
+    <div>
+      <div class="alert a-best">
+        <div><strong>Primary outcome target:</strong> FMA-UE improvement ≥ 6 pts (MCID) in exo group vs &lt; 3 pts control. This is achievable based on published literature for comparable devices. Powers the EDA submission and insurance reimbursement case.</div>
+      </div>
+      <div class="alert a-info">
+        <div><strong>Publication strategy:</strong> Submit trial registration to ClinicalTrials.gov before patient recruitment starts (required by most journals). Egyptian trial registry (PACTR — Pan African Clinical Trials Registry) as backup.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d3"></span> Phase 3 — Commercial Launch (Month 13–18)</h3>
+  <div class="g2">
+    <div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c3);">Month 13</div><div class="tl-content"><strong>EDA Class II registration submission</strong> — file with clinical trial data, ISO 14971 risk analysis, IEC 60601-1 test reports. EDA review timeline: 3–6 months. Engage a local regulatory consultant (fee ~20,000 EGP).</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c3);">Month 14</div><div class="tl-content"><strong>First paid deployment</strong> — 2 units leased to Ain Shams Rehab Dept at 8,000 EGP/month each. Hospital charges patients 300 EGP/session, runs 90 sessions/month. Revenue starts flowing.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c3);">Month 15</div><div class="tl-content"><strong>EGYMEDICA exhibit</strong> — booth at Egypt's largest medical device show. Target: 5 hospital contacts → 2 signed LOIs → 1 new deployment by Month 18.</div></div>
+      <div class="tl-row"><div class="tl-phase" style="color:var(--c3);">Month 16–18</div><div class="tl-content"><strong>MOH procurement meeting</strong> — present clinical results + cost-per-patient comparison vs imported alternatives. Target: inclusion in National Stroke Initiative procurement list for 2027 budget cycle.</div></div>
+    </div>
+    <div>
+      <div class="alert a-tip">
+        <div><strong>Insurance reimbursement:</strong> Approach Misr Insurance and Allianz Egypt with outcome data. Frame as cost-reduction: robotic rehab at 7,200 EGP/course vs 24 × 400 EGP manual PT = same cost but better outcomes. Request piloted coverage tier for 2026 insurance year.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="dot d4"></span> Phase 4 — Scale (Month 19–36)</h3>
+  <div class="tl-row"><div class="tl-phase" style="color:var(--c4);">Mo 19–24</div><div class="tl-content"><strong>8 units deployed</strong> across 4 hospitals in Cairo + Alexandria. Hire 1 field service engineer + 1 clinical coordinator. Revenue ~4M EGP/year. Begin manufacturing optimisation (batch PCBs, reduce COGS to ~22,000 EGP).</div></div>
+  <div class="tl-row"><div class="tl-phase" style="color:var(--c4);">Mo 25–30</div><div class="tl-content"><strong>Version 2 development</strong> — add home-use portable variant (4-DOF, lighter, battery-powered). Target discharge-to-home continuation care market. Start EDA application for home device class.</div></div>
+  <div class="tl-row"><div class="tl-phase" style="color:var(--c4);">Mo 31–36</div><div class="tl-content"><strong>25 units deployed</strong>. Series A fundraise (~5M EGP) for manufacturing scale-up + regional expansion (Saudi Arabia, UAE through medical device distributor). Revenue ~15M EGP/year.</div></div>
+</div>
+
+</div><!-- end tab-roadmap -->
+
+<!-- ═══════════════════════════════════════════════
+     TAB 5 — RISK ANALYSIS
+═══════════════════════════════════════════════ -->
+<div id="tab-risk" class="tab-panel">
+
+<div class="card">
+  <h3><span class="dot d4"></span> Risk Register — Egyptian Exoskeleton Commercialisation</h3>
+  <table>
+    <thead><tr><th>Risk</th><th>Category</th><th>Likelihood</th><th>Impact</th><th>Severity</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>EDA registration delayed &gt; 12 months</strong></td>
+        <td>Regulatory</td>
+        <td><span class="pill p-h">High</span></td>
+        <td><span class="pill p-h">High</span></td>
+        <td class="risk-high">Critical</td>
+        <td>Hire local EDA consultant early · Start under "research device" IRB exemption · Prepare dossier from Day 1</td>
+      </tr>
+      <tr>
+        <td><strong>Motor import delay / supply disruption</strong></td>
+        <td>Supply Chain</td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td><span class="pill p-h">High</span></td>
+        <td class="risk-high">High</td>
+        <td>Order 2× quantity buffer · Keep local BLDC + planetary backup sourced from ElBaraka · Dual-source motors</td>
+      </tr>
+      <tr>
+        <td><strong>Clinical trial fails to show MCID improvement</strong></td>
+        <td>Clinical</td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td><span class="pill p-h">High</span></td>
+        <td class="risk-high">High</td>
+        <td>Power study correctly (n=20 for 80% power) · Choose moderate impairment patients (FMA 20–45) · Partner with experienced physiotherapist PI</td>
+      </tr>
+      <tr>
+        <td><strong>Egyptian pound devaluation increases import cost</strong></td>
+        <td>Financial</td>
+        <td><span class="pill p-h">High</span></td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td class="risk-med">Medium</td>
+        <td>Maximise Egyptian-sourced components · Lock motor prices via bulk forward purchase · Price contracts in USD-equivalent EGP clauses</td>
+      </tr>
+      <tr>
+        <td><strong>Hospital procurement cycle &gt; 12 months</strong></td>
+        <td>Commercial</td>
+        <td><span class="pill p-h">High</span></td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td class="risk-med">Medium</td>
+        <td>Prioritise private clinics (faster decisions) · Use leasing model (avoids CAPEX approval) · Build MOH relationship in parallel</td>
+      </tr>
+      <tr>
+        <td><strong>Patient adverse event (joint injury)</strong></td>
+        <td>Safety / Liability</td>
+        <td><span class="pill p-l">Low</span></td>
+        <td><span class="pill p-h">High</span></td>
+        <td class="risk-med">Medium</td>
+        <td>Multi-layer hardware + software safety (E-stop, torque limits, spasticity guard) · Therapist supervision required · Indemnity insurance · Detailed incident protocol</td>
+      </tr>
+      <tr>
+        <td><strong>Key engineer leaves team</strong></td>
+        <td>Human Capital</td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td class="risk-med">Medium</td>
+        <td>Full codebase documentation · ROS 2 open-source (any ROS dev can onboard) · Equity vesting 4-year cliff · Competitive salary vs market</td>
+      </tr>
+      <tr>
+        <td><strong>Multinational competitor enters Egypt market</strong></td>
+        <td>Competitive</td>
+        <td><span class="pill p-l">Low</span></td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td class="risk-low">Low</td>
+        <td>Price moat (10–20× cheaper) · Local support advantage · EDA registered first · Hospital relationships + outcomes data built before competitor arrives</td>
+      </tr>
+      <tr>
+        <td><strong>EMG signal quality issues in hospital environment</strong></td>
+        <td>Technical</td>
+        <td><span class="pill p-m">Medium</span></td>
+        <td><span class="pill p-l">Low</span></td>
+        <td class="risk-low">Low</td>
+        <td>50 Hz notch filter · MyoWare 2.0 with DRL ground · FSR as backup intent channel · FMG ring as EMG fallback mode</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="g2">
+  <div class="card" style="margin-bottom:0;">
+    <h3><span class="dot d2"></span> Unfair Advantages &amp; Moats</h3>
+    <ul style="font-size:.8rem;list-style:none;line-height:2;">
+      <li>🔵 <strong>First-mover:</strong> No Egyptian-made upper-limb exo exists (2026) — brand association with "the Egyptian exoskeleton"</li>
+      <li>🔵 <strong>Clinical data:</strong> Proprietary dataset of Egyptian patient EMG + ROM + outcomes → ML advantage grows with scale</li>
+      <li>🔵 <strong>Language &amp; culture:</strong> Arabic interface, Arabic manual, local team — impossible to replicate quickly by foreign competitors</li>
+      <li>🔵 <strong>Hospital relationships:</strong> MOUs with Ain Shams + NHI take years to build — not easily replicated</li>
+      <li>🔵 <strong>Regulatory barrier:</strong> EDA Class II registration takes 12–18 months — competitor clock starts when they decide to enter</li>
+      <li>🔵 <strong>Price:</strong> Local manufacturing keeps COGS at ~30,000 EGP vs 200,000+ for imported equivalents</li>
+      <li>🔵 <strong>Platform:</strong> ROS 2 / open-source core allows rapid feature addition without hardware redesign</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <h3><span class="dot dp"></span> Key Assumptions to Validate (Next 6 Months)</h3>
+    <table>
+      <thead><tr><th>Assumption</th><th>Validation Method</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr><td>Hospitals will pay 8,000 EGP/month lease</td><td>5 hospital interviews + LOI</td><td>2 signed LOIs</td></tr>
+        <tr><td>Patients complete 24-session course</td><td>Pilot cohort dropout rate</td><td>&lt; 20% dropout</td></tr>
+        <tr><td>EMG intent works reliably in hospital EMI</td><td>Lab + ward testing</td><td>&gt;90% intent accuracy</td></tr>
+        <tr><td>FMA-UE improves ≥ 6 pts in 8 weeks</td><td>Clinical trial n=20</td><td>p &lt; 0.05</td></tr>
+        <tr><td>Therapists adopt new device within 2 days</td><td>Training program pilot</td><td>80% competency score</td></tr>
+        <tr><td>Insurance will reimburse sessions</td><td>Insurer meetings</td><td>1 pilot agreement</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- end tab-risk -->
+
+<footer>Upper-Limb Exoskeleton — Business Model Canvas · Egyptian Market · ROS 2 Rehabilitation Platform · 🇪🇬 2026</footer>
+
+<script>
+function showTab(name){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<?xml version="1.0"?>
+<!--
+  UPPER-LIMB EXOSKELETON — 7 DOF (Right Arm)
+  ============================================
+  Link chain:
+    world → base_link
+      → shoulder_flex_link   [J1: flex/ext  around Y]  -60°…180°
+        → shoulder_abd_link  [J2: abd/add   around X]  -30°…180°
+          → upper_arm_link   [J3: int/ext rotation Z]  -90°…+90°
+            → elbow_link     [J4: elbow flex/ext  Y]    0°…145°
+              → forearm_link [J5: pro/supination  Z]  -90°…+90°
+                → wrist_link [J6: wrist flex/ext  Y]  -70°…+70°
+                  → hand_link[J7: rad/uln deviat. X]  -25°…+25°
+                    → tcp_link (fixed)
+-->
+<robot name="upper_limb_exo" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ── Constants ──────────────────────────────────────────────── -->
+  <xacro:property name="PI" value="3.14159265358979323846"/>
+
+  <!-- Segment lengths (metres, adult average) -->
+  <xacro:property name="L_upper" value="0.330"/>
+  <xacro:property name="L_fore"  value="0.270"/>
+  <xacro:property name="L_hand"  value="0.180"/>
+
+  <!-- Link radii -->
+  <xacro:property name="R_upper" value="0.030"/>
+  <xacro:property name="R_fore"  value="0.028"/>
+
+  <!-- ── Inertia helper (solid cylinder, axis along Z) ──────────── -->
+  <xacro:macro name="cyl_inertia" params="m r l">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${m*(3*r*r + l*l)/12.0}"
+        iyy="${m*(3*r*r + l*l)/12.0}"
+        izz="${m*r*r/2.0}"
+        ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ── Sphere inertia helper ──────────────────────────────────── -->
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${2.0*m*r*r/5.0}" iyy="${2.0*m*r*r/5.0}" izz="${2.0*m*r*r/5.0}"
+        ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ── Massless intermediate link ─────────────────────────────── -->
+  <xacro:macro name="virtual_link" params="name">
+    <link name="${name}">
+      <inertial>
+        <mass value="0.001"/>
+        <inertia ixx="1e-7" iyy="1e-7" izz="1e-7" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- ── Generic revolute joint ─────────────────────────────────── -->
+  <xacro:macro name="rev_joint"
+               params="name parent child
+                       ax ay az
+                       lower upper effort vel
+                       ox oy oz  rr rp ry">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child  link="${child}"/>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="${rr} ${rp} ${ry}"/>
+      <axis   xyz="${ax} ${ay} ${az}"/>
+      <limit  lower="${lower}" upper="${upper}"
+              effort="${effort}" velocity="${vel}"/>
+      <dynamics damping="0.8" friction="0.15"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!--  LINKS                                                       -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+
+  <link name="world"/>
+
+  <!-- Torso attachment plate -->
+  <link name="base_link">
+    <inertial>
+      <mass value="2.0"/>
+      <inertia ixx="0.012" iyy="0.010" izz="0.010" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.15 0.10 0.06"/></geometry>
+      <material name="dark_grey"><color rgba="0.20 0.20 0.20 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="0.15 0.10 0.06"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- J1 intermediate: shoulder flex pivot -->
+  <xacro:virtual_link name="shoulder_flex_link"/>
+
+  <!-- J2 intermediate: shoulder abduction pivot -->
+  <xacro:virtual_link name="shoulder_abd_link"/>
+
+  <!-- Upper arm (J3 child) -->
+  <link name="upper_arm_link">
+    <xacro:cyl_inertia m="2.2" r="${R_upper}" l="${L_upper}"/>
+    <visual>
+      <origin xyz="0 0 ${L_upper/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${R_upper}" length="${L_upper}"/></geometry>
+      <material name="exo_blue"><color rgba="0.15 0.47 0.74 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${L_upper/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${R_upper}" length="${L_upper}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Elbow pivot block -->
+  <link name="elbow_link">
+    <xacro:sphere_inertia m="0.5" r="0.035"/>
+    <visual>
+      <geometry><sphere radius="0.035"/></geometry>
+      <material name="exo_orange"><color rgba="0.95 0.50 0.10 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.035"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Forearm (J5 child) -->
+  <link name="forearm_link">
+    <xacro:cyl_inertia m="1.6" r="${R_fore}" l="${L_fore}"/>
+    <visual>
+      <origin xyz="0 0 ${L_fore/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${R_fore}" length="${L_fore}"/></geometry>
+      <material name="exo_blue"><color rgba="0.15 0.47 0.74 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${L_fore/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${R_fore}" length="${L_fore}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Wrist pivot block -->
+  <link name="wrist_link">
+    <xacro:sphere_inertia m="0.3" r="0.025"/>
+    <visual>
+      <geometry><sphere radius="0.025"/></geometry>
+      <material name="exo_orange"><color rgba="0.95 0.50 0.10 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.025"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Hand / end-effector platform -->
+  <link name="hand_link">
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.0008" iyy="0.0005" izz="0.0005" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 ${L_hand/2}" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.085 ${L_hand}"/></geometry>
+      <material name="exo_grey"><color rgba="0.75 0.75 0.75 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${L_hand/2}" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.085 ${L_hand}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Tool-centre-point -->
+  <link name="tcp_link"/>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!--  JOINTS                                                      -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+
+  <!-- base → shoulder flex pivot (massless) -->
+  <joint name="base_to_shoulder_flex" type="fixed">
+    <parent link="base_link"/>
+    <child  link="shoulder_flex_link"/>
+    <origin xyz="0.0 -0.075 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- J1: Shoulder Flexion / Extension  (sagittal, axis Y)
+           Anatomical range: extension -60° … flexion +180° -->
+  <xacro:rev_joint
+    name="J1_shoulder_flex_ext"
+    parent="shoulder_flex_link" child="shoulder_abd_link"
+    ax="0" ay="1" az="0"
+    lower="${-PI/3}" upper="${PI}"
+    effort="60.0" vel="${PI}"
+    ox="0" oy="0" oz="0"
+    rr="0" rp="0" ry="0"/>
+
+  <!-- J2: Shoulder Abduction / Adduction  (frontal, axis X)
+           Anatomical range: adduction -30° … abduction +180° -->
+  <xacro:rev_joint
+    name="J2_shoulder_abd_add"
+    parent="shoulder_abd_link" child="upper_arm_link"
+    ax="1" ay="0" az="0"
+    lower="${-PI/6}" upper="${PI}"
+    effort="60.0" vel="${PI}"
+    ox="0" oy="0" oz="0"
+    rr="0" rp="0" ry="0"/>
+
+  <!-- J3: Shoulder Internal / External Rotation  (axial, axis Z)
+           Anatomical range: -90° … +90° -->
+  <!-- NOTE: J3 rotates about the upper_arm long axis.
+       We place it at the distal end of upper_arm_link and
+       parent elbow_link from there. -->
+  <joint name="J3_shoulder_int_ext_rot" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child  link="elbow_link"/>
+    <origin xyz="0 0 ${L_upper}" rpy="0 0 0"/>
+    <axis   xyz="0 0 1"/>
+    <limit  lower="${-PI/2}" upper="${PI/2}" effort="40.0" velocity="${PI}"/>
+    <dynamics damping="0.5" friction="0.1"/>
+  </joint>
+
+  <!-- J4: Elbow Flexion / Extension  (axis Y)
+           Anatomical range: 0° … 145° (no hyperextension) -->
+  <xacro:rev_joint
+    name="J4_elbow_flex_ext"
+    parent="elbow_link" child="forearm_link"
+    ax="0" ay="1" az="0"
+    lower="0.0" upper="${145.0*PI/180.0}"
+    effort="50.0" vel="${PI}"
+    ox="0" oy="0" oz="0"
+    rr="0" rp="0" ry="0"/>
+
+  <!-- J5: Forearm Pronation / Supination  (axial, axis Z)
+           Anatomical range: -90° (pronation) … +90° (supination) -->
+  <joint name="J5_forearm_pro_sup" type="revolute">
+    <parent link="forearm_link"/>
+    <child  link="wrist_link"/>
+    <origin xyz="0 0 ${L_fore}" rpy="0 0 0"/>
+    <axis   xyz="0 0 1"/>
+    <limit  lower="${-PI/2}" upper="${PI/2}" effort="20.0" velocity="${PI}"/>
+    <dynamics damping="0.4" friction="0.1"/>
+  </joint>
+
+  <!-- J6: Wrist Flexion / Extension  (axis Y)
+           Anatomical range: -70° … +70° -->
+  <xacro:rev_joint
+    name="J6_wrist_flex_ext"
+    parent="wrist_link" child="hand_link"
+    ax="0" ay="1" az="0"
+    lower="${-70.0*PI/180.0}" upper="${70.0*PI/180.0}"
+    effort="15.0" vel="${PI}"
+    ox="0" oy="0" oz="0"
+    rr="0" rp="0" ry="0"/>
+
+  <!-- J7: Wrist Radial / Ulnar Deviation  (axis X)
+           Anatomical range: radial -25° … ulnar +25° -->
+  <joint name="J7_wrist_rad_uln" type="revolute">
+    <parent link="hand_link"/>
+    <child  link="tcp_link"/>
+    <origin xyz="0 0 ${L_hand}" rpy="0 0 0"/>
+    <axis   xyz="1 0 0"/>
+    <limit  lower="${-25.0*PI/180.0}" upper="${25.0*PI/180.0}"
+            effort="10.0" velocity="${PI}"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!--  ros2_control hardware interface tags                        -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <ros2_control name="ExoHardware" type="system">
+    <hardware>
+      <!-- Swap plugin for real hardware driver -->
+      <plugin>mock_components/GenericSystem</plugin>
+    </hardware>
+
+    <xacro:macro name="joint_interface" params="name">
+      <joint name="${name}">
+        <command_interface name="position"/>
+        <command_interface name="velocity"/>
+        <command_interface name="effort"/>
+        <state_interface   name="position"/>
+        <state_interface   name="velocity"/>
+        <state_interface   name="effort"/>
+      </joint>
+    </xacro:macro>
+
+    <xacro:joint_interface name="J1_shoulder_flex_ext"/>
+    <xacro:joint_interface name="J2_shoulder_abd_add"/>
+    <xacro:joint_interface name="J3_shoulder_int_ext_rot"/>
+    <xacro:joint_interface name="J4_elbow_flex_ext"/>
+    <xacro:joint_interface name="J5_forearm_pro_sup"/>
+    <xacro:joint_interface name="J6_wrist_flex_ext"/>
+    <xacro:joint_interface name="J7_wrist_rad_uln"/>
+  </ros2_control>
+
+</robot>

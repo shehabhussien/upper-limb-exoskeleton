@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Upper-Limb Exoskeleton — 3D Right Arm Final Design</title>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0d1117;color:#e6edf3;font-family:'Segoe UI',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+/* ── HEADER ──────────────────────────────────────── */
+#header{background:#161b22;border-bottom:1px solid #30363d;padding:.5rem 1.2rem;display:flex;align-items:center;justify-content:space-between;z-index:10;flex-shrink:0;}
+#header h1{font-size:1rem;font-weight:700;background:linear-gradient(90deg,#58a6ff,#bc8cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hbadge{padding:.15rem .5rem;border-radius:99px;font-size:.68rem;font-weight:600;border:1px solid;margin-left:.4rem;}
+.hb1{color:#22c55e;border-color:#22c55e;background:rgba(34,197,94,.1);}
+.hb2{color:#f97316;border-color:#f97316;background:rgba(249,115,22,.1);}
+.hb3{color:#38bdf8;border-color:#38bdf8;background:rgba(56,189,248,.1);}
+
+/* ── MAIN LAYOUT ─────────────────────────────────── */
+#main{display:flex;flex:1;overflow:hidden;}
+
+/* ── LEFT PANEL ──────────────────────────────────── */
+#left{width:230px;background:#161b22;border-right:1px solid #30363d;padding:.8rem;overflow-y:auto;flex-shrink:0;}
+#left h2{font-size:.72rem;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1px solid #30363d;}
+.jctrl{margin-bottom:.9rem;}
+.jctrl label{font-size:.75rem;display:flex;justify-content:space-between;margin-bottom:.25rem;}
+.jname{color:#ffa657;font-weight:600;}
+.jval{color:#58a6ff;font-weight:700;min-width:40px;text-align:right;}
+.jrange{font-size:.65rem;color:#555;display:block;text-align:right;margin-top:.1rem;}
+input[type=range]{width:100%;accent-color:#2196f3;height:4px;cursor:pointer;}
+.jdesc{font-size:.65rem;color:#555;margin-top:.1rem;}
+
+.ctrl-section{margin-top:1rem;}
+.ctrl-section h2{font-size:.72rem;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1px solid #30363d;}
+
+/* ── CANVAS ──────────────────────────────────────── */
+#canvas-wrap{flex:1;position:relative;overflow:hidden;}
+canvas{display:block;width:100%;height:100%;}
+
+/* ── JOINT LABELS OVERLAY ────────────────────────── */
+.jlabel{position:absolute;font-size:.68rem;font-weight:700;color:#ffa657;pointer-events:none;white-space:nowrap;text-shadow:0 0 6px #000,0 0 12px #000;}
+.jlabel-dot{width:6px;height:6px;border-radius:50%;background:#ff9800;display:inline-block;margin-right:3px;box-shadow:0 0 6px #ff9800;}
+
+/* ── RIGHT PANEL ─────────────────────────────────── */
+#right{width:210px;background:#161b22;border-left:1px solid #30363d;padding:.8rem;overflow-y:auto;flex-shrink:0;}
+#right h2{font-size:.72rem;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem;padding-bottom:.4rem;border-bottom:1px solid #30363d;}
+
+/* Mode buttons */
+.mode-btn{display:block;width:100%;padding:.45rem .6rem;margin-bottom:.4rem;border-radius:6px;border:1px solid #30363d;background:#21262d;color:#8b949e;font-size:.76rem;font-weight:600;cursor:pointer;text-align:left;transition:all .15s;}
+.mode-btn:hover{border-color:#58a6ff;color:#58a6ff;}
+.mode-btn.active{border-color:#2196f3;color:#fff;background:rgba(33,150,243,.18);}
+.mode-icon{margin-right:.4rem;}
+
+/* Animation buttons */
+.anim-btn{display:block;width:100%;padding:.42rem .6rem;margin-bottom:.35rem;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#8b949e;font-size:.74rem;font-weight:600;cursor:pointer;text-align:left;transition:all .15s;}
+.anim-btn:hover{border-color:#22c55e;color:#22c55e;}
+.anim-btn.playing{border-color:#7ee787;color:#7ee787;background:rgba(34,197,94,.1);}
+
+/* TCP readout */
+.readout{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:.6rem;margin-bottom:.8rem;}
+.readout-title{font-size:.68rem;color:#8b949e;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;}
+.coord{display:flex;justify-content:space-between;font-size:.72rem;padding:.15rem 0;border-bottom:1px solid #21262d;}
+.coord:last-child{border-bottom:none;}
+.coord-lbl{color:#8b949e;}
+.coord-val{color:#58a6ff;font-weight:700;font-family:'Courier New',monospace;}
+
+/* Mode indicator */
+.mode-indicator{background:#0d1117;border:1px solid;border-radius:8px;padding:.5rem .7rem;margin-bottom:.8rem;text-align:center;font-size:.8rem;font-weight:700;}
+.mi-passive{border-color:#2196f3;color:#2196f3;background:rgba(33,150,243,.08);}
+.mi-assistive{border-color:#4caf50;color:#4caf50;background:rgba(76,175,80,.08);}
+.mi-resistive{border-color:#ff9800;color:#ff9800;background:rgba(255,152,0,.08);}
+.mi-transparent{border-color:#bc8cff;color:#bc8cff;background:rgba(188,140,255,.08);}
+
+/* ── BOTTOM BAR ──────────────────────────────────── */
+#bottom{background:#161b22;border-top:1px solid #30363d;padding:.35rem 1.2rem;display:flex;align-items:center;gap:2rem;font-size:.7rem;flex-shrink:0;}
+.stat{display:flex;align-items:center;gap:.4rem;}
+.stat-lbl{color:#8b949e;}
+.stat-val{color:#7ee787;font-weight:600;font-family:'Courier New',monospace;}
+.hint{color:#555;margin-left:auto;}
+
+/* View buttons */
+.view-btn{padding:.28rem .6rem;border-radius:4px;border:1px solid #30363d;background:#21262d;color:#8b949e;font-size:.68rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.view-btn:hover,.view-btn.active{border-color:#58a6ff;color:#58a6ff;background:rgba(88,166,255,.08);}
+
+/* Part labels toggle */
+#labels-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div style="display:flex;align-items:center;gap:.5rem">
+    <h1>⚙️ Upper-Limb Exoskeleton — 3D Final Design</h1>
+    <span class="hbadge hb1">Right Arm</span>
+    <span class="hbadge hb2">7-DOF</span>
+    <span class="hbadge hb3">Interactive</span>
+  </div>
+  <div style="display:flex;gap:.4rem">
+    <button class="view-btn active" onclick="setView('perspective')">3D View</button>
+    <button class="view-btn" onclick="setView('front')">Front</button>
+    <button class="view-btn" onclick="setView('side')">Side</button>
+    <button class="view-btn" onclick="setView('top')">Top</button>
+    <button class="view-btn" onclick="toggleLabels()">Labels</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- LEFT: Joint Controls -->
+  <div id="left">
+    <h2>🦾 Joint Controls</h2>
+
+    <div class="jctrl">
+      <label><span class="jname">J1 — Shoulder Flex/Ext</span><span class="jval" id="v1">0°</span></label>
+      <input type="range" id="s1" min="-60" max="180" value="0" oninput="setJoint(1,this.value)">
+      <span class="jrange">−60° (ext) → +180° (flex)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J2 — Shoulder Abd/Add</span><span class="jval" id="v2">0°</span></label>
+      <input type="range" id="s2" min="-30" max="180" value="0" oninput="setJoint(2,this.value)">
+      <span class="jrange">−30° (add) → +180° (abd)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J3 — Shoulder Rotation</span><span class="jval" id="v3">0°</span></label>
+      <input type="range" id="s3" min="-90" max="90" value="0" oninput="setJoint(3,this.value)">
+      <span class="jrange">−90° (int) → +90° (ext)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J4 — Elbow Flex/Ext</span><span class="jval" id="v4">0°</span></label>
+      <input type="range" id="s4" min="0" max="145" value="0" oninput="setJoint(4,this.value)">
+      <span class="jrange">0° (extend) → +145° (flex)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J5 — Forearm Pro/Sup</span><span class="jval" id="v5">0°</span></label>
+      <input type="range" id="s5" min="-90" max="90" value="0" oninput="setJoint(5,this.value)">
+      <span class="jrange">−90° (pro) → +90° (sup)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J6 — Wrist Flex/Ext</span><span class="jval" id="v6">0°</span></label>
+      <input type="range" id="s6" min="-70" max="70" value="0" oninput="setJoint(6,this.value)">
+      <span class="jrange">−70° (ext) → +70° (flex)</span>
+    </div>
+    <div class="jctrl">
+      <label><span class="jname">J7 — Wrist Deviation</span><span class="jval" id="v7">0°</span></label>
+      <input type="range" id="s7" min="-25" max="25" value="0" oninput="setJoint(7,this.value)">
+      <span class="jrange">−25° (ulnar) → +25° (radial)</span>
+    </div>
+
+    <div class="ctrl-section">
+      <h2>🎛 Scene</h2>
+      <div class="jctrl">
+        <label><span style="color:#8b949e;font-size:.73rem">Show Torso</span></label>
+        <input type="checkbox" id="chkTorso" checked onchange="toggleTorso()" style="accent-color:#2196f3">
+        &nbsp;<label style="color:#8b949e;font-size:.73rem">Show Grid</label>
+        <input type="checkbox" id="chkGrid" checked onchange="toggleGrid()" style="accent-color:#2196f3">
+      </div>
+      <div class="jctrl">
+        <label style="font-size:.73rem;color:#8b949e">Explode View</label>
+        <input type="range" id="explode" min="0" max="100" value="0" oninput="setExplode(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: Canvas -->
+  <div id="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div id="labels-overlay">
+      <div class="jlabel" id="lj1"><span class="jlabel-dot"></span>J1 Shoulder</div>
+      <div class="jlabel" id="lj2"><span class="jlabel-dot"></span>J2 Abd/Add</div>
+      <div class="jlabel" id="lj3"><span class="jlabel-dot"></span>J3 Rotation</div>
+      <div class="jlabel" id="lj4"><span class="jlabel-dot"></span>J4 Elbow</div>
+      <div class="jlabel" id="lj5"><span class="jlabel-dot"></span>J5 Pro/Sup</div>
+      <div class="jlabel" id="lj6"><span class="jlabel-dot"></span>J6 Wrist</div>
+      <div class="jlabel" id="lj7"><span class="jlabel-dot"></span>J7 Deviation</div>
+      <div class="jlabel" id="ltcp" style="color:#22c55e;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-right:3px;box-shadow:0 0 6px #22c55e;"></span>TCP</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Modes + Animations -->
+  <div id="right">
+    <h2>⚡ Control Mode</h2>
+    <div class="mode-indicator mi-passive" id="modeDisplay">PASSIVE MODE</div>
+    <button class="mode-btn active" id="mPassive" onclick="setMode('passive')"><span class="mode-icon">🔵</span>Passive (Gravity Comp)</button>
+    <button class="mode-btn" id="mAssist" onclick="setMode('assistive')"><span class="mode-icon">🟢</span>Assistive (EMG)</button>
+    <button class="mode-btn" id="mResist" onclick="setMode('resistive')"><span class="mode-icon">🟠</span>Resistive</button>
+    <button class="mode-btn" id="mTransp" onclick="setMode('transparent')"><span class="mode-icon">🟣</span>Transparent</button>
+
+    <div class="ctrl-section">
+      <h2>🎬 Demo Animations</h2>
+      <button class="anim-btn" onclick="playAnim('home')">🏠 Home Position</button>
+      <button class="anim-btn" onclick="playAnim('reachFwd')">👉 Reach Forward</button>
+      <button class="anim-btn" onclick="playAnim('reachUp')">☝️ Reach Upward</button>
+      <button class="anim-btn" onclick="playAnim('reachSide')">↗️ Reach to Side</button>
+      <button class="anim-btn" onclick="playAnim('elbowCurl')">💪 Elbow Curl</button>
+      <button class="anim-btn" onclick="playAnim('drinkWater')">🥤 Drink Water</button>
+      <button class="anim-btn" onclick="playAnim('waveHi')">👋 Wave Hi</button>
+      <button class="anim-btn" onclick="playAnim('touchFace')">🤚 Touch Face</button>
+      <button class="anim-btn" id="btnLoop" onclick="toggleLoop()">🔄 Loop All Poses</button>
+    </div>
+
+    <div class="ctrl-section">
+      <h2>📍 End-Effector (TCP)</h2>
+      <div class="readout">
+        <div class="readout-title">World Position (mm)</div>
+        <div class="coord"><span class="coord-lbl">X (lateral)</span><span class="coord-val" id="tcpX">0</span></div>
+        <div class="coord"><span class="coord-lbl">Y (vertical)</span><span class="coord-val" id="tcpY">0</span></div>
+        <div class="coord"><span class="coord-lbl">Z (forward)</span><span class="coord-val" id="tcpZ">0</span></div>
+      </div>
+      <div class="readout">
+        <div class="readout-title">Reach Distance (mm)</div>
+        <div class="coord"><span class="coord-lbl">From Shoulder</span><span class="coord-val" id="tcpDist">780</span></div>
+        <div class="coord"><span class="coord-lbl">Max Reach</span><span class="coord-val" id="tcpMax">780</span></div>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <h2>📊 Part Info</h2>
+      <div id="partInfo" style="font-size:.72rem;color:#8b949e;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:.6rem;">
+        Hover over a part to see details.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="bottom">
+  <div class="stat"><span class="stat-lbl">Mode:</span><span class="stat-val" id="statMode">PASSIVE</span></div>
+  <div class="stat"><span class="stat-lbl">J1:</span><span class="stat-val" id="bJ1">0°</span></div>
+  <div class="stat"><span class="stat-lbl">J4:</span><span class="stat-val" id="bJ4">0°</span></div>
+  <div class="stat"><span class="stat-lbl">TCP:</span><span class="stat-val" id="bTCP">—</span></div>
+  <span class="hint">🖱 Drag to rotate · Scroll to zoom · Right-drag to pan · Click a part for info</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  THREE.JS SETUP
+// ═══════════════════════════════════════════════════════
+const wrap   = document.getElementById('canvas-wrap');
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1117);
+scene.fog = new THREE.Fog(0x0d1117, 3, 8);
+
+const camera = new THREE.PerspectiveCamera(55, 1, 0.001, 20);
+
+// ── Orbit state ──────────────────────────────────────
+let orb = {theta:0.65, phi:1.15, r:1.35, tx:0.15, ty:0.05, tz:0};
+function applyCam(){
+  const x = orb.r*Math.sin(orb.phi)*Math.sin(orb.theta)+orb.tx;
+  const y = orb.r*Math.cos(orb.phi)+orb.ty;
+  const z = orb.r*Math.sin(orb.phi)*Math.cos(orb.theta)+orb.tz;
+  camera.position.set(x,y,z);
+  camera.lookAt(orb.tx, orb.ty, orb.tz);
+}
+applyCam();
+
+let drag=false, rmb=false, pm={x:0,y:0};
+canvas.addEventListener('mousedown',e=>{
+  if(e.button===2) rmb=true; else drag=true;
+  pm={x:e.clientX,y:e.clientY};
+});
+window.addEventListener('mouseup',()=>{drag=false;rmb=false;});
+window.addEventListener('mousemove',e=>{
+  const dx=e.clientX-pm.x, dy=e.clientY-pm.y;
+  if(drag){orb.theta-=dx*.008;orb.phi=Math.max(.08,Math.min(Math.PI-.08,orb.phi+dy*.008));}
+  if(rmb){orb.tx+=dx*.0008; orb.ty-=dy*.0008;}
+  if(drag||rmb){applyCam(); pm={x:e.clientX,y:e.clientY};}
+});
+canvas.addEventListener('wheel',e=>{orb.r=Math.max(.3,Math.min(3.5,orb.r+e.deltaY*.001));applyCam();},{passive:true});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ── Resize ───────────────────────────────────────────
+function resize(){
+  const w=wrap.clientWidth, h=wrap.clientHeight;
+  renderer.setSize(w,h);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(wrap);
+resize();
+
+// ═══════════════════════════════════════════════════════
+//  LIGHTING
+// ═══════════════════════════════════════════════════════
+scene.add(new THREE.AmbientLight(0xffffff,.35));
+
+const sun = new THREE.DirectionalLight(0xfff5e0,.9);
+sun.position.set(2,3,2);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.near=.1; sun.shadow.camera.far=10;
+sun.shadow.camera.left=-1; sun.shadow.camera.right=1;
+sun.shadow.camera.top=1; sun.shadow.camera.bottom=-1;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0x8ab4f8,.35);
+fill.position.set(-2,1,-1);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xff9800,.2);
+rim.position.set(0,2,-3);
+scene.add(rim);
+
+// ── Ground plane ─────────────────────────────────────
+const groundGeo = new THREE.PlaneGeometry(4,4);
+const groundMat = new THREE.MeshStandardMaterial({color:0x161b22,roughness:.9,metalness:.1});
+const ground = new THREE.Mesh(groundGeo,groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.75;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(3,.2,0x21262d,0x1a2030);
+grid.position.y = -0.749;
+scene.add(grid);
+
+// ═══════════════════════════════════════════════════════
+//  MATERIALS
+// ═══════════════════════════════════════════════════════
+const M = {
+  link:    new THREE.MeshStandardMaterial({color:0x1565c0,roughness:.25,metalness:.75}),
+  linkRim: new THREE.MeshStandardMaterial({color:0x2196f3,roughness:.15,metalness:.9}),
+  joint:   new THREE.MeshStandardMaterial({color:0xe65100,roughness:.2,metalness:.8,emissive:0x2a0d00,emissiveIntensity:.2}),
+  motor:   new THREE.MeshStandardMaterial({color:0x102030,roughness:.3,metalness:.85}),
+  motorRim:new THREE.MeshStandardMaterial({color:0x1565c0,roughness:.1,metalness:.95}),
+  base:    new THREE.MeshStandardMaterial({color:0x1e2a38,roughness:.4,metalness:.7}),
+  hand:    new THREE.MeshStandardMaterial({color:0x37474f,roughness:.5,metalness:.5}),
+  cuff:    new THREE.MeshStandardMaterial({color:0x263238,roughness:.6,metalness:.3}),
+  strap:   new THREE.MeshStandardMaterial({color:0x0d1b2a,roughness:.8,metalness:.1}),
+  tcp:     new THREE.MeshStandardMaterial({color:0x22c55e,roughness:.2,metalness:.5,emissive:0x0a2010,emissiveIntensity:.5}),
+  torso:   new THREE.MeshStandardMaterial({color:0x1a2332,roughness:.7,metalness:.2,transparent:true,opacity:.65}),
+  head:    new THREE.MeshStandardMaterial({color:0x2d3748,roughness:.6,metalness:.1,transparent:true,opacity:.7}),
+  enc:     new THREE.MeshStandardMaterial({color:0x2196f3,roughness:.1,metalness:.9}),
+  wire:    new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:.6,metalness:.2}),
+  spring:  new THREE.MeshStandardMaterial({color:0x455a64,roughness:.3,metalness:.6}),
+};
+
+// ═══════════════════════════════════════════════════════
+//  GEOMETRY HELPERS
+// ═══════════════════════════════════════════════════════
+function cyl(r1,r2,l,segs=20){return new THREE.CylinderGeometry(r1,r2,l,segs);}
+function sph(r,w=18,h=14){return new THREE.SphereGeometry(r,w,h);}
+function box(x,y,z){return new THREE.BoxGeometry(x,y,z);}
+function tor(r,t,rs=12,ts=24){return new THREE.TorusGeometry(r,t,rs,ts);}
+
+function mesh(geo,mat){
+  const m=new THREE.Mesh(geo,mat);
+  m.castShadow=true; m.receiveShadow=true;
+  return m;
+}
+
+// ── Encoder disc ─────────────────────────────────────
+function encoderDisc(){
+  const g=new THREE.Group();
+  g.add(mesh(cyl(.028,.028,.007,20),M.enc));
+  const spoke=mesh(new THREE.BoxGeometry(.002,.002,.052),M.enc);
+  for(let i=0;i<8;i++){const c=spoke.clone();c.rotation.y=i*Math.PI/4;g.add(c);}
+  return g;
+}
+
+// ── Spring coil (SEA element) ─────────────────────────
+function springCoil(r,turns,h){
+  const pts=[];
+  const N=turns*32;
+  for(let i=0;i<=N;i++){
+    const t=i/N, angle=t*turns*2*Math.PI;
+    pts.push(new THREE.Vector3(r*Math.cos(angle),t*h-h/2,r*Math.sin(angle)));
+  }
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const geo=new THREE.TubeGeometry(curve,N,0.003,6,false);
+  return mesh(geo,M.spring);
+}
+
+// ── Strap around link ────────────────────────────────
+function cuff(r,w){
+  const g=new THREE.Group();
+  g.add(mesh(cyl(r+.012,r+.012,w,24),M.cuff));
+  const strap=mesh(box(r*2+.03,.015,.012),M.strap);
+  strap.position.z=r+.012;
+  g.add(strap);
+  return g;
+}
+
+// ── Motor housing ─────────────────────────────────────
+function motorHousing(r,l){
+  const g=new THREE.Group();
+  g.add(mesh(cyl(r,r,l,16),M.motor));
+  const rim1=mesh(cyl(r+.003,r+.003,.007,16),M.motorRim);
+  rim1.position.y=l/2-.004; g.add(rim1);
+  const rim2=rim1.clone(); rim2.position.y=-l/2+.004; g.add(rim2);
+  const bolt=mesh(sph(.004),M.motorRim);
+  for(let i=0;i<6;i++){
+    const b=bolt.clone();
+    b.position.set((r+.005)*Math.cos(i*Math.PI/3),(l/2)*.92,(r+.005)*Math.sin(i*Math.PI/3));
+    g.add(b);
+  }
+  return g;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TORSO + HEAD (human silhouette)
+// ═══════════════════════════════════════════════════════
+const torsoGroup=new THREE.Group();
+scene.add(torsoGroup);
+
+// Torso body
+const torsoM=mesh(cyl(.1,.09,.52,14),M.torso);
+torsoGroup.add(torsoM);
+
+// Head
+const headM=mesh(sph(.09),M.head);
+headM.position.y=.37;
+torsoGroup.add(headM);
+
+// Neck
+const neckM=mesh(cyl(.03,.035,.07,10),M.head);
+neckM.position.y=.3;
+torsoGroup.add(neckM);
+
+// ═══════════════════════════════════════════════════════
+//  ARM ROOT (right shoulder of the person)
+// ═══════════════════════════════════════════════════════
+// Right shoulder position: 0.185m to the right (+X), 0.20m up
+const SHOULDER = new THREE.Vector3(.185,.20,0);
+const armRoot=new THREE.Group();
+armRoot.position.copy(SHOULDER);
+scene.add(armRoot);
+
+// Base mounting plate (on torso)
+const basePlate=new THREE.Group();
+const bpM=mesh(new THREE.BoxGeometry(.12,.04,.08),M.base);
+basePlate.add(bpM);
+// Bolt holes on base plate
+for(let i=0;i<4;i++){
+  const b=mesh(cyl(.005,.005,.05,8),M.motorRim);
+  b.position.set(i<2?-.04:.04, -.02, i%2===0?-.025:.025);
+  b.rotation.x=Math.PI/2;
+  basePlate.add(b);
+}
+basePlate.position.set(-.06,0,0);
+armRoot.add(basePlate);
+
+// ── SHOULDER JOINT VISUAL ─────────────────────────────
+const shoulderSph=mesh(sph(.046),M.joint);
+armRoot.add(shoulderSph);
+// Gimbal ring 1
+const gRing1=mesh(tor(.046,.008,10,32),M.motorRim);
+armRoot.add(gRing1);
+// Gimbal ring 2
+const gRing2=gRing1.clone();
+gRing2.rotation.x=Math.PI/2;
+armRoot.add(gRing2);
+
+// ═══════════════════════════════════════════════════════
+//  KINEMATIC CHAIN  (7 pivot groups)
+// ═══════════════════════════════════════════════════════
+// Convention (arm hanging down at rest):
+//   J1 flex/ext  → rotation about LOCAL X   (neg=flex fwd)
+//   J2 abd/add   → rotation about LOCAL Z   (pos=abd out)
+//   J3 rotation  → rotation about LOCAL Y   (pos=ext rot)
+//   J4 elbow     → rotation about LOCAL X   (neg=flex)
+//   J5 pro/sup   → rotation about LOCAL Y   (pos=supination)
+//   J6 wrist     → rotation about LOCAL X   (neg=flex)
+//   J7 deviation → rotation about LOCAL Z   (pos=radial)
+
+const j1=new THREE.Group(); armRoot.add(j1);
+const j2=new THREE.Group(); j1.add(j2);
+const j3=new THREE.Group(); j2.add(j3);
+
+// UPPER ARM ────────────────────────────────────────────
+const L_U=.330, R_U=.030;
+const upperArm=new THREE.Group();
+j3.add(upperArm);
+
+// Arm tube
+const uArmM=mesh(cyl(R_U,R_U*.85,L_U),M.link);
+uArmM.position.y=-L_U/2;
+upperArm.add(uArmM);
+
+// Shoulder motor (top of upper arm)
+const shMot=motorHousing(.040,.050);
+shMot.position.y=-.030;
+upperArm.add(shMot);
+
+// SEA spring (shoulder)
+const shSpring=springCoil(.038,4,.045);
+shSpring.position.y=-.085;
+upperArm.add(shSpring);
+
+// Encoder disc (shoulder)
+const shEnc=encoderDisc();
+shEnc.position.y=-.110;
+upperArm.add(shEnc);
+
+// Upper arm cuff
+const uCuff=cuff(R_U+.002,.035);
+uCuff.position.y=-.200;
+upperArm.add(uCuff);
+
+// Carbon fibre stripe (decorative)
+const stripeM=mesh(new THREE.BoxGeometry(.004,L_U*.8,.008),M.motorRim);
+stripeM.position.set(R_U+.001,-L_U/2,0);
+upperArm.add(stripeM);
+
+// ── J4: ELBOW ─────────────────────────────────────────
+const j4=new THREE.Group();
+j4.position.y=-L_U;
+j3.add(j4);
+
+const elbowSph=mesh(sph(.036),M.joint);
+j4.add(elbowSph);
+// Elbow pin
+const elbowPin=mesh(cyl(.006,.006,.08,8),M.motorRim);
+elbowPin.rotation.z=Math.PI/2;
+j4.add(elbowPin);
+
+// ── J5: FOREARM PRO/SUP (at same pos as elbow) ────────
+const j5=new THREE.Group();
+j4.add(j5);
+
+// FOREARM ──────────────────────────────────────────────
+const L_F=.270, R_F=.028;
+const forearm=new THREE.Group();
+j5.add(forearm);
+
+const fArmM=mesh(cyl(R_F,R_F*.8,L_F),M.link);
+fArmM.position.y=-L_F/2;
+forearm.add(fArmM);
+
+// Elbow motor (top of forearm)
+const elMot=motorHousing(.035,.044);
+elMot.position.y=-.026;
+forearm.add(elMot);
+
+// Pro/sup rotation bearing ring
+const proRing=mesh(tor(.030,.006,10,30),M.enc);
+proRing.position.y=-.100;
+proRing.rotation.x=Math.PI/2;
+forearm.add(proRing);
+
+// Forearm encoder
+const fEnc=encoderDisc();
+fEnc.position.y=-.060;
+fEnc.scale.setScalar(.85);
+forearm.add(fEnc);
+
+// Forearm cuff
+const fCuff=cuff(R_F+.002,.032);
+fCuff.position.y=-.180;
+forearm.add(fCuff);
+
+// ── J6: WRIST ─────────────────────────────────────────
+const j6=new THREE.Group();
+j6.position.y=-L_F;
+j5.add(j6);
+
+const wristSph=mesh(sph(.026),M.joint);
+j6.add(wristSph);
+// Wrist block housing
+const wBlockM=mesh(new THREE.BoxGeometry(.050,.030,.038),M.base);
+j6.add(wBlockM);
+
+// Wrist motor
+const wrMot=motorHousing(.022,.036);
+wrMot.position.y=-.020;
+j6.add(wrMot);
+
+// ── J7: WRIST DEVIATION ──────────────────────────────
+const j7=new THREE.Group();
+j6.add(j7);
+
+// HAND PLATFORM ───────────────────────────────────────
+const L_H=.180;
+const hand=new THREE.Group();
+j7.add(hand);
+
+// Main hand plate
+const handM=mesh(new THREE.BoxGeometry(.048,L_H,.022),M.hand);
+handM.position.y=-L_H/2;
+hand.add(handM);
+
+// Finger guide rails
+for(let i=0;i<4;i++){
+  const rail=mesh(new THREE.BoxGeometry(.006,.150,.004),M.base);
+  rail.position.set(-.015+i*.01,-L_H*.55,.014);
+  hand.add(rail);
+}
+
+// Thumb attachment
+const thumbM=mesh(new THREE.BoxGeometry(.025,.060,.018),M.hand);
+thumbM.position.set(.030,-L_H*.4,.0);
+thumbM.rotation.z=.3;
+hand.add(thumbM);
+
+// Wrist strap
+const wStrp=mesh(tor(.035,.008,8,20),M.strap);
+wStrp.position.y=-L_H*.2;
+wStrp.rotation.x=Math.PI/2;
+hand.add(wStrp);
+
+// Velcro pad
+const velcro=mesh(new THREE.BoxGeometry(.044,.060,.005),M.cuff);
+velcro.position.set(0,-L_H*.55,-.014);
+hand.add(velcro);
+
+// ── TCP MARKER ────────────────────────────────────────
+const tcpSph=mesh(sph(.013),M.tcp);
+tcpSph.position.y=-L_H;
+j7.add(tcpSph);
+
+// Crosshair lines at TCP
+const tcpLines=new THREE.Group();
+const lMat=new THREE.LineBasicMaterial({color:0x22c55e,linewidth:2});
+[[.04,0,0],[0,.04,0],[0,0,.04]].forEach(d=>{
+  const pts=[new THREE.Vector3(-d[0],-d[1],-d[2]),new THREE.Vector3(d[0],d[1],d[2])];
+  tcpLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lMat));
+});
+tcpLines.position.y=-L_H;
+j7.add(tcpLines);
+
+// ═══════════════════════════════════════════════════════
+//  WIRE HARNESS (cable along arm)
+// ═══════════════════════════════════════════════════════
+function makeWire(pts,color=0xf59e0b){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  const geo=new THREE.TubeGeometry(curve,40,.003,5,false);
+  const mat=new THREE.MeshStandardMaterial({color,roughness:.7,metalness:.2});
+  return new THREE.Mesh(geo,mat);
+}
+// Main harness from shoulder to hand (static, decorative in world space via armRoot)
+const wireColors=[0xf59e0b,0x2196f3,0xe91e63];
+wireColors.forEach((c,ci)=>{
+  const offset=ci*.006-.006;
+  const w=makeWire([
+    [.01+offset,0,.04],[.01+offset,-.12,.03],[.01+offset,-.25,.025],
+    [.01+offset,-.38,.02],[.01+offset,-.50,.015],[.01+offset,-.60,.01],
+    [.01+offset,-.72,.005]
+  ],c);
+  w.position.copy(SHOULDER);
+  scene.add(w);
+});
+
+// ═══════════════════════════════════════════════════════
+//  JOINT STATE
+// ═══════════════════════════════════════════════════════
+const DEG=Math.PI/180;
+const joints={j1:0,j2:0,j3:0,j4:0,j5:0,j6:0,j7:0};
+const explode={v:0};
+
+function applyJoints(){
+  j1.rotation.x = -joints.j1*DEG;          // flex(+) = arm fwd
+  j2.rotation.z =  joints.j2*DEG;          // abd(+)  = arm out
+  j3.rotation.y =  joints.j3*DEG;          // ext rot(+)
+  j4.rotation.x = -joints.j4*DEG;          // elbow flex(+)
+  j5.rotation.y =  joints.j5*DEG;          // supination(+)
+  j6.rotation.x = -joints.j6*DEG;          // wrist flex(+)
+  j7.rotation.z =  joints.j7*DEG;          // radial dev(+)
+}
+
+function setJoint(n,val){
+  joints['j'+n]=parseFloat(val);
+  document.getElementById('v'+n).textContent=Math.round(val)+'°';
+  document.getElementById('s'+n).value=val;
+  document.getElementById('bJ'+n)&&(document.getElementById('bJ'+n).textContent=Math.round(val)+'°');
+  applyJoints();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ANIMATIONS
+// ═══════════════════════════════════════════════════════
+// Poses: [j1,j2,j3,j4,j5,j6,j7]
+const POSES={
+  home:       {j1:0,  j2:0,  j3:0,  j4:0,   j5:0,  j6:0,  j7:0 },
+  reachFwd:   {j1:85, j2:5,  j3:0,  j4:25,  j5:0,  j6:0,  j7:0 },
+  reachUp:    {j1:160,j2:10, j3:0,  j4:15,  j5:0,  j6:0,  j7:0 },
+  reachSide:  {j1:10, j2:90, j3:0,  j4:40,  j5:0,  j6:0,  j7:0 },
+  elbowCurl:  {j1:30, j2:15, j3:0,  j4:125, j5:0,  j6:0,  j7:0 },
+  drinkWater: {j1:65, j2:20, j3:20, j4:130, j5:55, j6:-20,j7:5 },
+  waveHi:     {j1:80, j2:60, j3:0,  j4:35,  j5:0,  j6:30, j7:15},
+  touchFace:  {j1:40, j2:25, j3:-20,j4:135, j5:60, j6:10, j7:0 },
+};
+const POSE_ORDER=['home','reachFwd','reachUp','elbowCurl','drinkWater','waveHi','reachSide','touchFace','home'];
+
+let animTarget=null, animStart=null, animFrom=null, animDuration=1800;
+let looping=false, loopIdx=0, loopTimer=null;
+
+function playAnim(name){
+  animFrom={...joints};
+  animTarget={...POSES[name]};
+  animStart=performance.now();
+  document.querySelectorAll('.anim-btn').forEach(b=>b.classList.remove('playing'));
+}
+
+function easeInOut(t){return t<.5?2*t*t:-1+(4-2*t)*t;}
+
+function stepAnim(now){
+  if(!animTarget)return;
+  const t=Math.min((now-animStart)/animDuration,1);
+  const e=easeInOut(t);
+  for(const k in animTarget){
+    joints[k]=animFrom[k]+(animTarget[k]-animFrom[k])*e;
+  }
+  // sync sliders
+  for(let n=1;n<=7;n++){
+    const v=Math.round(joints['j'+n]);
+    document.getElementById('v'+n).textContent=v+'°';
+    document.getElementById('s'+n).value=v;
+  }
+  applyJoints();
+  if(t>=1){animTarget=null; if(looping)scheduleNext();}
+}
+
+function scheduleNext(){
+  loopTimer=setTimeout(()=>{
+    loopIdx=(loopIdx+1)%POSE_ORDER.length;
+    playAnim(POSE_ORDER[loopIdx]);
+  },600);
+}
+
+function toggleLoop(){
+  looping=!looping;
+  const btn=document.getElementById('btnLoop');
+  if(looping){btn.classList.add('playing');loopIdx=0;playAnim(POSE_ORDER[0]);}
+  else{btn.classList.remove('playing');clearTimeout(loopTimer);}
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXPLODE VIEW
+// ═══════════════════════════════════════════════════════
+function setExplode(v){
+  explode.v=v/100;
+  const e=explode.v*.08;
+  shMot.position.y    = -.030 - e*3;
+  shSpring.position.y = -.085 - e*4;
+  shEnc.position.y    = -.110 - e*5;
+  uCuff.position.y    = -.200 - e*6;
+  j4.position.y       = -L_U - e*8;
+  elMot.position.y    = -.026 - e*3;
+  proRing.position.y  = -.100 - e*4;
+  fCuff.position.y    = -.180 - e*6;
+  j6.position.y       = -L_F - e*8;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TCP POSITION READOUT
+// ═══════════════════════════════════════════════════════
+const _tcp3d=new THREE.Vector3();
+const _sho3d=new THREE.Vector3();
+function updateTCP(){
+  tcpSph.getWorldPosition(_tcp3d);
+  armRoot.getWorldPosition(_sho3d);
+  const dx=(_tcp3d.x-_sho3d.x)*1000;
+  const dy=(_tcp3d.y-_sho3d.y)*1000;
+  const dz=(_tcp3d.z-_sho3d.z)*1000;
+  const dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  document.getElementById('tcpX').textContent=dx.toFixed(0)+' mm';
+  document.getElementById('tcpY').textContent=dy.toFixed(0)+' mm';
+  document.getElementById('tcpZ').textContent=dz.toFixed(0)+' mm';
+  document.getElementById('tcpDist').textContent=dist.toFixed(0)+' mm';
+  document.getElementById('bTCP').textContent=`${dx.toFixed(0)}, ${dy.toFixed(0)}, ${dz.toFixed(0)} mm`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  JOINT LABEL OVERLAY (project 3D → 2D)
+// ═══════════════════════════════════════════════════════
+const labelTargets=[
+  {id:'lj1', obj:shoulderSph},
+  {id:'lj2', obj:shoulderSph},
+  {id:'lj3', obj:shoulderSph},
+  {id:'lj4', obj:elbowSph},
+  {id:'lj5', obj:proRing},
+  {id:'lj6', obj:wristSph},
+  {id:'lj7', obj:wristSph},
+  {id:'ltcp',obj:tcpSph},
+];
+const _v3=new THREE.Vector3();
+let labelsVisible=true;
+
+function updateLabels(){
+  if(!labelsVisible){document.querySelectorAll('.jlabel').forEach(l=>l.style.display='none');return;}
+  const W=wrap.clientWidth, H=wrap.clientHeight;
+  labelTargets.forEach((lt,i)=>{
+    lt.obj.getWorldPosition(_v3);
+    _v3.project(camera);
+    const x=((_v3.x+1)/2*W);
+    const y=((1-_v3.y)/2*H);
+    const el=document.getElementById(lt.id);
+    if(el){
+      const offsets=[[18,-15],[18,0],[18,15],[-90,-10],[-90,0],[18,-8],[18,8],[18,0]];
+      el.style.left=(x+offsets[i][0])+'px';
+      el.style.top= (y+offsets[i][1])+'px';
+      el.style.display=(_v3.z<1)?'block':'none';
+    }
+  });
+}
+
+function toggleLabels(){
+  labelsVisible=!labelsVisible;
+  updateLabels();
+}
+
+// ═══════════════════════════════════════════════════════
+//  MODE SELECTOR
+// ═══════════════════════════════════════════════════════
+const modeColors={
+  passive:     {cls:'mi-passive',    label:'PASSIVE MODE — Gravity Compensation'},
+  assistive:   {cls:'mi-assistive',  label:'ASSISTIVE MODE — EMG-Driven'},
+  resistive:   {cls:'mi-resistive',  label:'RESISTIVE MODE — Strengthening'},
+  transparent: {cls:'mi-transparent',label:'TRANSPARENT MODE — Full Backdrive'},
+};
+
+function setMode(m){
+  const md=modeColors[m];
+  const disp=document.getElementById('modeDisplay');
+  disp.className='mode-indicator '+md.cls;
+  disp.textContent=md.label;
+  document.getElementById('statMode').textContent=m.toUpperCase();
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('m'+m.charAt(0).toUpperCase()+m.slice(1)).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  VIEW PRESETS
+// ═══════════════════════════════════════════════════════
+const views={
+  perspective:{theta:.65, phi:1.15, r:1.35, tx:.15, ty:.05},
+  front:      {theta:0,   phi:1.57, r:1.2,  tx:.15, ty:.05},
+  side:       {theta:1.57,phi:1.57, r:1.2,  tx:.15, ty:.05},
+  top:        {theta:.65, phi:.05,  r:1.2,  tx:.15, ty:.05},
+};
+
+function setView(name){
+  const v=views[name];
+  Object.assign(orb,v);
+  applyCam();
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOGGLE HELPERS
+// ═══════════════════════════════════════════════════════
+function toggleTorso(){torsoGroup.visible=document.getElementById('chkTorso').checked;}
+function toggleGrid(){grid.visible=document.getElementById('chkGrid').checked;}
+
+// ═══════════════════════════════════════════════════════
+//  RAYCASTING — click to show part info
+// ═══════════════════════════════════════════════════════
+const raycaster=new THREE.Raycaster();
+const mouse2d=new THREE.Vector2();
+const partInfo={
+  [shoulderSph.uuid]: '🔶 Shoulder Gimbal (J1/J2/J3)\nSphere housing 3-DOF\nT-Motor AK80-9 × 3\n~9,500 EGP each',
+  [elbowSph.uuid]:    '🔶 Elbow Joint (J4)\n0° → 145° flex\nT-Motor AK60-6\n~6,800 EGP',
+  [wristSph.uuid]:    '🔶 Wrist Joint (J6/J7)\n±70° flex / ±25° dev\nT-Motor AK10-9 × 2\n~5,200 EGP each',
+  [uArmM.uuid]:       '🔵 Upper Arm Link\n6061-T6 Aluminium tube\nLength: 330 mm · Mass: 2.2 kg\nCNC machined',
+  [fArmM.uuid]:       '🔵 Forearm Link\n6061-T6 Aluminium tube\nLength: 270 mm · Mass: 1.6 kg\nCNC machined',
+  [handM.uuid]:       '⬜ Hand Platform\nMedical-grade HDPE\n180 mm · 0.5 kg\nAdjustable cuffs',
+  [tcpSph.uuid]:      '🟢 Tool Centre Point (TCP)\nEnd-effector reference\nTotal reach: 780 mm\nFK/IK target point',
+};
+
+canvas.addEventListener('click',e=>{
+  const rect=canvas.getBoundingClientRect();
+  mouse2d.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse2d.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse2d,camera);
+  const hits=raycaster.intersectObjects(scene.children,true);
+  if(hits.length>0){
+    const info=partInfo[hits[0].object.uuid];
+    document.getElementById('partInfo').textContent=info||'Part: '+hits[0].object.type+'\n(No info assigned)';
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════════════
+let frameId=0;
+function render(now){
+  frameId=requestAnimationFrame(render);
+  stepAnim(now);
+  updateTCP();
+  updateLabels();
+
+  // Subtle auto-rotate when idle
+  if(!drag && !animTarget && !looping && autoRotate){
+    orb.theta+=.0015;
+    applyCam();
+  }
+  renderer.render(scene,camera);
+}
+let autoRotate=true;
+canvas.addEventListener('mousedown',()=>autoRotate=false);
+
+// ── Initial pose ──────────────────────────────────────
+applyJoints();
+render(0);
+
+// ── Welcome animation ─────────────────────────────────
+setTimeout(()=>{
+  playAnim('reachFwd');
+  setTimeout(()=>playAnim('elbowCurl'),2200);
+  setTimeout(()=>playAnim('home'),4200);
+},800);
+</script>
+</body>
+</html>

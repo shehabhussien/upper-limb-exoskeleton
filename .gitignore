@@ -1,0 +1,32 @@
+# Claude Code session data
+.claude/
+
+# MCP config (may contain API keys)
+.mcp.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ROS 2 build artifacts
+install/
+log/
+devel/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,101 @@
+# Joint limits and soft limits for the 7-DOF upper-limb exoskeleton
+# All angles in radians, torques in Nm, velocities in rad/s
+
+joint_limits:
+  J1_shoulder_flex_ext:
+    has_position_limits: true
+    min_position: -1.047   # -60 deg
+    max_position:  3.142   # +180 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 60.0
+    has_soft_limits: true
+    soft_lower_limit: -0.960   # 5 deg inside hard limit
+    soft_upper_limit:  3.054
+    k_position: 100.0
+    k_velocity:  20.0
+
+  J2_shoulder_abd_add:
+    has_position_limits: true
+    min_position: -0.524   # -30 deg
+    max_position:  3.142   # +180 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 60.0
+    has_soft_limits: true
+    soft_lower_limit: -0.436
+    soft_upper_limit:  3.054
+    k_position: 100.0
+    k_velocity:  20.0
+
+  J3_shoulder_int_ext_rot:
+    has_position_limits: true
+    min_position: -1.571   # -90 deg
+    max_position:  1.571   # +90 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 40.0
+    has_soft_limits: true
+    soft_lower_limit: -1.484
+    soft_upper_limit:  1.484
+    k_position: 80.0
+    k_velocity:  15.0
+
+  J4_elbow_flex_ext:
+    has_position_limits: true
+    min_position: 0.000
+    max_position: 2.531   # 145 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 50.0
+    has_soft_limits: true
+    soft_lower_limit: 0.087
+    soft_upper_limit: 2.443
+    k_position: 100.0
+    k_velocity:  20.0
+
+  J5_forearm_pro_sup:
+    has_position_limits: true
+    min_position: -1.571
+    max_position:  1.571
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 20.0
+    has_soft_limits: true
+    soft_lower_limit: -1.484
+    soft_upper_limit:  1.484
+    k_position: 60.0
+    k_velocity:  10.0
+
+  J6_wrist_flex_ext:
+    has_position_limits: true
+    min_position: -1.222   # -70 deg
+    max_position:  1.222   # +70 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 15.0
+    has_soft_limits: true
+    soft_lower_limit: -1.134
+    soft_upper_limit:  1.134
+    k_position: 40.0
+    k_velocity:   8.0
+
+  J7_wrist_rad_uln:
+    has_position_limits: true
+    min_position: -0.436   # -25 deg
+    max_position:  0.436   # +25 deg
+    has_velocity_limits: true
+    max_velocity: 3.14
+    has_effort_limits: true
+    max_effort: 10.0
+    has_soft_limits: true
+    soft_lower_limit: -0.349
+    soft_upper_limit:  0.349
+    k_position: 30.0
+    k_velocity:   6.0
